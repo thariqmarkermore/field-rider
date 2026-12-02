@@ -3,2211 +3,945 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HIGHWAY HUSTLE: Field Rider</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
-
+  <title>HIGHWAY HUSTLE • Field Rider Challenge</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --danger: #ef4444;
     }
-
-    html, body {
-      margin: 0;
-      padding: 0;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .app {
       width: 100%;
-      height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #0B1120;
-      color: #F8FAFC;
-      overflow: hidden;
-      overscroll-behavior: none;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid #1f2937;
+      border-right: 1px solid #1f2937;
     }
-
-    .font-mono-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-variant-numeric: tabular-nums;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
     }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .brand span { color: var(--accent); }
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .sync-pill.live { background: rgba(16,185,129,0.15); border-color: var(--emerald); color: #6ee7b7; }
+    .sync-pill.err { background: rgba(239,68,68,0.15); border-color: var(--danger); color: #fca5a5; }
+    .icon-btn {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .screen { display: none; flex: 1; flex-direction: column; padding: 16px; gap: 14px; }
+    .screen.active { display: flex; }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 22px; font-weight: 900; letter-spacing: 0.4px; }
+    .hero p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0b1120; }
+    .btn-emerald { background: var(--emerald); color: #06281e; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-box .val { font-size: 16px; font-weight: 900; color: var(--accent); margin-top: 2px; }
+    .garage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .upg-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .upg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .upg-btn .u-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; }
+    .upg-btn .u-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .upg-btn .u-cost { font-size: 12px; font-weight: 800; color: var(--emerald); margin-top: 6px; }
 
+    /* Game Canvas Screen */
+    #screen-game { padding: 0; gap: 0; position: relative; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .hud-zone { color: var(--cyan); font-size: 11px; text-transform: uppercase; }
     #gameCanvas {
-      display: block;
       width: 100%;
-      height: 100%;
+      flex: 1;
+      display: block;
       touch-action: none;
+      background: #0f172a;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+    }
+    .ctrl-btn {
+      padding: 16px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
       user-select: none;
-      -webkit-user-select: none;
     }
+    .ctrl-btn:active { background: var(--accent); color: #0b1120; }
 
-    .btn-arcade {
-      transition: transform 0.08s ease, filter 0.12s ease;
+    /* Leaderboard */
+    .lb-list { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      font-size: 13px;
     }
-    .btn-arcade:active {
-      transform: scale(0.96);
+    .lb-row.me { border-color: var(--accent); background: rgba(245,158,11,0.12); }
+    .lb-rank { font-weight: 900; width: 32px; color: var(--muted); }
+    .lb-rank.r1 { color: #fbbf24; }
+    .lb-rank.r2 { color: #cbd5e1; }
+    .lb-rank.r3 { color: #d97706; }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-meta { font-size: 11px; color: var(--muted); }
+    .lb-score { font-weight: 900; color: var(--emerald); font-size: 14px; }
+    .banner-lock {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
     }
-
-    .thin-scroll::-webkit-scrollbar {
-      width: 5px;
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-    .thin-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 9999px;
-    }
-    .thin-scroll::-webkit-scrollbar-thumb {
-      background: rgba(245, 158, 11, 0.4);
-      border-radius: 9999px;
-    }
-
-    @keyframes swipeHintPulse {
-      0%, 100% { transform: translateY(0) scale(1); opacity: 0.95; }
-      50% { transform: translateY(-6px) scale(1.04); opacity: 1; }
-    }
-    .animate-swipe-hint {
-      animation: swipeHintPulse 1.1s ease-in-out infinite;
-    }
-
-    @keyframes goldGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 0 22px 4px rgba(245, 158, 11, 0.25); }
-    }
-    .glow-gold {
-      animation: goldGlow 2s infinite;
+    .modal-bg.active { display: flex; }
+    .modal {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
     }
   </style>
 </head>
-<body class="bg-[#0B1120] text-slate-100 select-none">
-
-  <!-- ==================== FULL-VIEWPORT MOBILE GAME SHELL ==================== -->
-  <div id="app" class="relative w-full h-screen flex flex-col overflow-hidden bg-[#0B1120]">
-
-    <!-- ==================== TOP HUD BAR (DURING GAMEPLAY) ==================== -->
-    <header id="gameHud" class="hidden shrink-0 z-20 px-3 py-2 sm:px-5 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 flex items-center justify-between gap-2">
-      <!-- Left: Score + Multiplier -->
-      <div class="flex items-center gap-2">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-1 flex items-center gap-2">
-          <div>
-            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 leading-none">SCORE</div>
-            <div id="hudScore" class="font-mono-num text-base sm:text-lg font-black text-white leading-tight">0</div>
-          </div>
-          <span id="hudMultBadge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/50 font-mono-num text-xs font-black text-amber-400">
-            1x
-          </span>
-        </div>
-
-        <!-- Run Cash Collected -->
-        <div class="bg-emerald-950/70 border border-emerald-500/40 rounded-xl px-2.5 py-1">
-          <div class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-300 leading-none">CASH</div>
-          <div id="hudRunCash" class="font-mono-num text-sm sm:text-base font-black text-emerald-400 leading-tight">₹0</div>
-        </div>
-      </div>
-
-      <!-- Center/Right: Zone Tag, Active Powerups & Mute -->
-      <div class="flex items-center gap-1.5">
-        <span id="hudZonePill" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[10px] font-extrabold uppercase tracking-wider">
-          CITY ROAD
-        </span>
-
-        <!-- Shield Active Indicator -->
-        <span id="hudShieldBadge" class="hidden px-2 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-cyan-300 text-xs font-black">
-          🛡️
-        </span>
-
-        <!-- Nitro Active Indicator -->
-        <span id="hudNitroBadge" class="hidden px-2 py-1 rounded-lg bg-orange-500/25 border border-orange-400/70 text-orange-300 text-xs font-black animate-pulse">
-          🔥 2X
-        </span>
-
-        <!-- Mute Button -->
-        <button id="hudMuteBtn" type="button" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900 border border-slate-700/80 hover:bg-slate-800 text-slate-200">
-          <svg class="sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
-          </svg>
-          <svg class="sound-off hidden w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- ==================== 3D HIGHWAY CANVAS CONTAINER ==================== -->
-    <main id="canvasContainer" class="relative flex-1 w-full min-h-0 overflow-hidden">
-      <canvas id="gameCanvas"></canvas>
-
-      <!-- 3-Second Visual-Only Swipe Guide (First Run Only) -->
-      <div id="firstRunOverlay" class="hidden pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-4">
-        <div class="animate-swipe-hint bg-slate-950/85 border-2 border-amber-400/70 rounded-3xl px-6 py-4 shadow-2xl flex items-center gap-6">
-          <div class="text-center">
-            <div class="text-2xl sm:text-3xl font-black text-amber-400">⬅️ ➡️</div>
-            <div class="text-xs font-black uppercase tracking-wider text-white mt-1">LANE</div>
-          </div>
-          <div class="w-px h-10 bg-slate-700"></div>
-          <div class="text-center">
-            <div class="text-2xl sm:text-3xl font-black text-emerald-400">⬆️</div>
-            <div class="text-xs font-black uppercase tracking-wider text-white mt-1">JUMP</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- One-Handed Thumb Control Bar (Bottom of Canvas during Play) -->
-      <div id="thumbControls" class="hidden absolute bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-[440px] z-20 grid grid-cols-3 gap-2.5">
-        <button id="btnTouchLeft" type="button" class="btn-arcade h-14 rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-slate-700/80 backdrop-blur-sm flex items-center justify-center gap-1 text-white active:border-amber-400 shadow-lg font-extrabold text-xs tracking-wider">
-          <span>◀</span><span>LANE</span>
-        </button>
-        <button id="btnTouchJump" type="button" class="btn-arcade h-14 rounded-2xl bg-amber-500/90 hover:bg-amber-400 border border-amber-300 backdrop-blur-sm flex items-center justify-center gap-1 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg">
-          <span>▲</span><span>JUMP</span>
-        </button>
-        <button id="btnTouchRight" type="button" class="btn-arcade h-14 rounded-2xl bg-slate-950/80 hover:bg-slate-900/95 border border-slate-700/80 backdrop-blur-sm flex items-center justify-center gap-1 text-white active:border-amber-400 shadow-lg font-extrabold text-xs tracking-wider">
-          <span>LANE</span><span>▶</span>
-        </button>
-      </div>
-    </main>
-
-    <!-- ==================== QUICK START & GARAGE LOBBY OVERLAY ==================== -->
-    <section id="lobbyScreen" class="absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/92 backdrop-blur-md overflow-y-auto">
-      <!-- Top-Right Mute & Trainer Admin Gear -->
-      <div class="absolute top-3 right-3 flex items-center gap-1.5 z-10">
-        <button id="lobbyMuteBtn" type="button" title="Toggle Sound" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white">
-          <svg class="sound-on w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"></path>
-          </svg>
-          <svg class="sound-off hidden w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
-          </svg>
-        </button>
-        <button id="openAdminBtn" type="button" title="Trainer Admin" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-amber-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="w-full max-w-md my-auto bg-slate-900/95 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-        <!-- Title Header -->
-        <div class="text-center">
-          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-black uppercase tracking-wider mb-1.5">
-            🏍️ FIELD RIDER CHALLENGE
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            HIGHWAY <span class="text-amber-400">HUSTLE</span>
-          </h1>
-        </div>
-
-        <!-- Wallet & Current Bike Status Bar -->
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-bold uppercase text-slate-400">YOUR BIKE</div>
-            <div id="lobbyBikeLabel" class="text-xs sm:text-sm font-black text-amber-400">Lv 1 • 100cc Commuter</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[10px] font-bold uppercase text-slate-400">WALLET CASH</div>
-            <div id="lobbyWalletCash" class="font-mono-num text-base sm:text-lg font-black text-emerald-400">₹0</div>
-          </div>
-        </div>
-
-        <!-- Session Locked Notice on Lobby -->
-        <div id="lobbyLockedBanner" class="hidden rounded-2xl bg-rose-950/80 border border-rose-500/60 p-3 text-center">
-          <div class="text-xs font-black uppercase tracking-wider text-rose-300">SESSION ENDED — FINAL TOP 50 RESULTS</div>
-          <div class="text-[11px] text-rose-200/80 mt-0.5">Submissions are closed for this session.</div>
-        </div>
-
-        <!-- Quick Rider Name & City Form -->
-        <form id="startRideForm" class="space-y-2.5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="riderNameInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">YOUR NAME *</label>
-              <input
-                id="riderNameInput"
-                type="text"
-                required
-                maxlength="22"
-                placeholder="Rahul"
-                class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm font-bold focus:outline-none focus:border-amber-400"
-              />
-            </div>
-            <div>
-              <label for="riderCityInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">CITY *</label>
-              <input
-                id="riderCityInput"
-                type="text"
-                required
-                maxlength="18"
-                placeholder="Hyderabad"
-                class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm font-bold focus:outline-none focus:border-amber-400"
-              />
-            </div>
-          </div>
-
-          <p id="lobbyError" class="hidden text-xs font-bold text-rose-400"></p>
-
-          <button
-            id="startRideBtn"
-            type="submit"
-            class="btn-arcade glow-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg tracking-wider uppercase shadow-lg"
-          >
-            🏍️ START RIDE
-          </button>
-        </form>
-
-        <!-- One-Tap Bike Garage Cards -->
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">🔧 BIKE GARAGE UPGRADES</span>
-            <span id="lobbyMultPreview" class="font-mono-num text-[11px] font-black text-emerald-400">MULTIPLIER: 1x</span>
-          </div>
-          <div id="lobbyGarageGrid" class="grid grid-cols-2 gap-2"></div>
-        </div>
-
-        <!-- Live Top 50 Leaderboard Preview -->
-        <div class="pt-3 border-t border-slate-800">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-200">🏆 TODAY'S TOP 50</span>
-            <span id="lobbyDateBadge" class="font-mono-num text-[10px] font-bold text-sky-400">Auto-Resets Daily</span>
-          </div>
-          <div id="lobbyRankBanner" class="hidden mb-2 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-extrabold text-amber-300 text-center"></div>
-          <div id="lobbyPodium" class="grid grid-cols-3 gap-2 mb-2"></div>
-          <div id="lobbyFullList" class="thin-scroll overflow-y-auto space-y-1 max-h-28 pr-1"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== RUN SUMMARY, GARAGE UPGRADES & LIVE LEADERBOARD ==================== -->
-    <section id="gameOverModal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/94 backdrop-blur-md overflow-y-auto">
-      <div class="w-full max-w-lg max-h-[95vh] flex flex-col bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
-
-        <!-- Top Run Score & Cash Earned -->
-        <div class="p-4 bg-gradient-to-b from-slate-900 to-slate-950 border-b border-slate-800">
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-lg sm:text-xl font-black text-white tracking-tight uppercase">RIDE COMPLETE!</h2>
-            <div class="flex items-center gap-1.5">
-              <span id="goNewBestPill" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black uppercase">
-                NEW BEST!
-              </span>
-              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 font-mono-num text-xs font-black text-emerald-400">
-                WALLET: <span id="goWalletTotal">₹0</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- 3 Compact Stat Boxes -->
-          <div class="grid grid-cols-3 gap-2 mb-2.5 text-center">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
-              <div class="text-[9px] font-bold uppercase text-slate-400">RUN SCORE</div>
-              <div id="goRunScore" class="font-mono-num text-lg sm:text-xl font-black text-amber-400">0</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
-              <div class="text-[9px] font-bold uppercase text-slate-400">CASH EARNED</div>
-              <div id="goCashEarned" class="font-mono-num text-lg sm:text-xl font-black text-emerald-400">+₹0</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2">
-              <div class="text-[9px] font-bold uppercase text-slate-400">BEST SCORE</div>
-              <div id="goBestScore" class="font-mono-num text-lg sm:text-xl font-black text-white">0</div>
-            </div>
-          </div>
-
-          <!-- Live Rank Banner -->
-          <div class="bg-amber-500/10 border border-amber-500/35 rounded-xl px-3 py-2 mb-3 flex flex-wrap items-center justify-between gap-1">
-            <span id="goRankText" class="text-xs sm:text-sm font-black text-white">Rank #-- of 56</span>
-            <span id="goGapText" class="text-[11px] font-bold text-amber-300">+0 pts to pass #--</span>
-          </div>
-
-          <!-- Instant 1-Tap Bike Garage Upgrades -->
-          <div class="mb-3">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">🔧 TAP TO UPGRADE BEFORE NEXT RIDE</span>
-              <span id="goBikeSpec" class="text-[10px] font-bold text-slate-400">Lv 1 • 1x</span>
-            </div>
-            <div id="goGarageGrid" class="grid grid-cols-2 gap-1.5"></div>
-          </div>
-
-          <!-- Ride Again CTA -->
-          <button
-            id="rideAgainBtn"
-            type="button"
-            class="btn-arcade glow-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base tracking-wider uppercase shadow-lg"
-          >
-            🏍️ RIDE AGAIN
-          </button>
-        </div>
-
-        <!-- Live Batch Leaderboard -->
-        <div class="flex-1 flex flex-col min-h-0 p-3.5 bg-slate-950/90">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">🏆 TODAY'S TOP 50 • AUTO-RESETS DAILY</span>
-            <span id="goTotalPlayers" class="font-mono-num text-[10px] font-bold text-slate-400">0 RIDERS</span>
-          </div>
-
-          <div id="goPodium" class="grid grid-cols-3 gap-1.5 mb-2"></div>
-          <div id="goLeaderboardList" class="thin-scroll flex-1 overflow-y-auto space-y-1.5 pr-1 max-h-40 sm:max-h-48"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SESSION LOCKED MODAL (TRAINER CLOSED) ==================== -->
-    <section id="sessionLockedModal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md">
-      <div class="w-full max-w-sm bg-slate-900 border border-amber-500/40 rounded-3xl p-5 text-center space-y-3 shadow-2xl">
-        <span class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-black uppercase">
-          SESSION ENDED — FINAL TOP 50 RESULTS
-        </span>
-        <h2 class="text-xl font-black text-white">OFFICIAL PODIUM</h2>
-        <div id="lockedPodium" class="grid grid-cols-3 gap-2"></div>
-        <div id="lockedList" class="thin-scroll overflow-y-auto max-h-56 space-y-1.5 text-left"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TRAINER ADMIN MODAL (PIN: 1234 OR ?admin=1) ==================== -->
-    <section id="adminModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/92 backdrop-blur-md overflow-y-auto">
-      <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl my-auto">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-black uppercase tracking-wider text-white">Trainer Control Panel</h3>
-          <button id="closeAdminBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
-        </div>
-
-        <!-- PIN View -->
-        <div id="adminPinView" class="space-y-3">
-          <p class="text-xs text-slate-400">Enter Trainer PIN (Default: <span class="font-mono-num text-amber-400 font-bold">1234</span>)</p>
-          <input
-            id="adminPinInput"
-            type="password"
-            inputmode="numeric"
-            maxlength="8"
-            placeholder="PIN"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-center font-mono-num text-lg font-black tracking-widest text-white focus:outline-none focus:border-amber-400"
-          />
-          <p id="adminPinError" class="hidden text-xs font-bold text-rose-400 text-center">Wrong PIN</p>
-          <button id="unlockAdminBtn" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs uppercase">
-            UNLOCK DASHBOARD
-          </button>
-        </div>
-
-        <!-- Unlocked Controls -->
-        <div id="adminControlsView" class="hidden space-y-3">
-          <!-- Connection & Batch Info -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="text-slate-400 font-semibold">Backend Sync:</span>
-              <span id="adminConnBadge" class="font-extrabold text-amber-400">Local Preview Mode</span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span class="text-slate-400 font-semibold">IST Date &amp; Batch:</span>
-              <span id="adminDateEpoch" class="font-mono-num font-bold text-sky-400">YYYY-MM-DD • Batch #1</span>
-            </div>
-          </div>
-
-          <!-- Shareable Attendee Link -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Shareable Attendee Game Link</div>
-            <div class="flex gap-1.5">
-              <input
-                id="attendeeShareUrl"
-                type="text"
-                readonly
-                class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-mono-num text-slate-200 focus:outline-none"
-              />
-              <button id="copyShareUrlBtn" type="button" class="btn-arcade px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-black uppercase">
-                Copy
-              </button>
-            </div>
-          </div>
-
-          <!-- Lock / Unlock Toggle -->
-          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-extrabold text-white">Session Submissions</div>
-              <div id="adminLockStatus" class="text-[11px] font-bold text-emerald-400">OPEN</div>
-            </div>
-            <button id="toggleLockBtn" type="button" class="btn-arcade px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black uppercase">
-              Lock Session
-            </button>
-          </div>
-
-          <!-- Export Top 50 CSV -->
-          <button id="exportCsvBtn" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs uppercase">
-            📥 Download Top 50 CSV (Excel)
-          </button>
-
-          <!-- Reset Today's Leaderboard -->
-          <button id="askResetBtn" type="button" class="btn-arcade w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-extrabold text-xs uppercase">
-            🗑️ Reset Today's Leaderboard
-          </button>
-
-          <div id="resetConfirmArea" class="hidden bg-rose-950/60 border border-rose-500/50 rounded-xl p-3 space-y-2">
-            <p class="text-xs text-rose-200 font-bold">Start a fresh batch leaderboard now? Past scores remain archived in your Sheet.</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="cancelResetBtn" type="button" class="py-1.5 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">CANCEL</button>
-              <button id="confirmResetBtn" type="button" class="py-1.5 rounded-lg bg-rose-600 text-xs font-black text-white">CONFIRM RESET</button>
-            </div>
-          </div>
-
-          <p id="adminMsg" class="hidden text-xs font-bold text-emerald-400 text-center"></p>
-        </div>
-      </div>
-    </section>
-
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">🏍️ HIGHWAY <span>HUSTLE</span></div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div id="syncPill" class="sync-pill">Connecting...</div>
+      <button class="icon-btn" id="btnMute" title="Sound">🔊</button>
+      <button class="icon-btn" id="btnAdminOpen" title="Trainer Admin">⚙️</button>
+    </div>
   </div>
 
-  <!-- ==================== GAME ENGINE, GARAGE & LEADERBOARD SCRIPT ==================== -->
-  <script>
-    // ============================================================
-    // PASTE YOUR GOOGLE APPS SCRIPT /exec URL INSIDE THE QUOTES:
-    const LIVE_API_URL = "https://script.google.com/macros/s/AKfycbx-HGBygBObpuNKSSKdx0H9antHhp6XaBHP7V3yPBltqKZNP5akBbpg4R02jdy9-8wV/exec";
-    // ============================================================
+  <!-- HOME / GARAGE SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <h1>FIELD RIDER CHALLENGE</h1>
+      <p>Dodge traffic • Collect Cash & VIP Deals • Beat Today's Top 50</p>
+    </div>
 
-    // =========================================================================
-    // 1. 15 REALISTIC PAN-INDIA FIELD RIDERS (LOCAL PREVIEW SEED)
-    // =========================================================================
-    const SEEDED_RIDERS = [
-      { name: "Karthik Reddy", city: "Hyderabad", score: 24500, bike: "650cc" },
-      { name: "Sandeep Yadav", city: "Lucknow", score: 21200, bike: "350cc" },
-      { name: "Arun Nair", city: "Kochi", score: 18400, bike: "350cc" },
-      { name: "Manoj Kumar", city: "Patna", score: 15900, bike: "200cc" },
-      { name: "Prashanth Gowda", city: "Bengaluru", score: 13600, bike: "200cc" },
-      { name: "Vikram Singh", city: "Delhi", score: 11500, bike: "150cc" },
-      { name: "Rohan Shinde", city: "Pune", score: 9600, bike: "150cc" },
-      { name: "Deepak Sharma", city: "Jaipur", score: 7900, bike: "150cc" },
-      { name: "Suresh Babu", city: "Chennai", score: 6400, bike: "100cc" },
-      { name: "Jignesh Patel", city: "Ahmedabad", score: 5100, bike: "100cc" },
-      { name: "Ravi Verma", city: "Gurugram", score: 3900, bike: "100cc" },
-      { name: "Nitin Tiwari", city: "Bhopal", score: 2900, bike: "100cc" },
-      { name: "Ajay Thakur", city: "Chandigarh", score: 2100, bike: "100cc" },
-      { name: "Vamsi Krishna", city: "Vijayawada", score: 1450, bike: "100cc" },
-      { name: "Jithin Jose", city: "Thrissur", score: 900, bike: "100cc" }
-    ];
+    <div id="lockedBanner" class="banner-lock" style="display:none;">
+      🔒 Session Locked by Trainer — Final Top 50 Standings Below
+    </div>
 
-    // =========================================================================
-    // 2. BIKE GARAGE UPGRADE DEFINITIONS (LEVELS 1 TO 5)
-    // =========================================================================
-    const BIKE_TIERS = [
-      { level: 1, name: '100cc Commuter', short: '100cc', bodyColor: '#2563EB', accentColor: '#F59E0B', exhausts: 1, speedMult: 1.00, cost: 0 },
-      { level: 2, name: '150cc Street',   short: '150cc', bodyColor: '#10B981', accentColor: '#FEF08A', exhausts: 1, speedMult: 1.07, cost: 300 },
-      { level: 3, name: '200cc Cruiser',  short: '200cc', bodyColor: '#F97316', accentColor: '#FFFFFF', exhausts: 2, speedMult: 1.14, cost: 700 },
-      { level: 4, name: '350cc Roadster', short: '350cc', bodyColor: '#E11D48', accentColor: '#FACC15', exhausts: 2, speedMult: 1.21, cost: 1400 },
-      { level: 5, name: '650cc Superbike',short: '650cc', bodyColor: '#FACC15', accentColor: '#38BDF8', exhausts: 2, speedMult: 1.28, cost: 2600 }
-    ];
+    <div class="card">
+      <div class="card-title">Rider Profile</div>
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;">
+        <div class="field" style="margin:0;">
+          <label>YOUR NAME *</label>
+          <input id="inpName" type="text" placeholder="e.g. Rahul Sharma" maxlength="24" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>CITY *</label>
+          <input id="inpCity" type="text" placeholder="e.g. Gurugram" maxlength="18" />
+        </div>
+      </div>
+    </div>
 
-    const MULT_COSTS   = [0, 250, 600, 1200, 2200]; // Lv 1 (1x) -> Lv 5 (5x)
-    const MAGNET_COSTS = [0, 250, 550, 1100, 2000]; // Lv 1 -> Lv 5
-    const SHIELD_COSTS = [0, 300, 650, 1200, 2100]; // Lv 1 -> Lv 5
+    <div class="stats-row">
+      <div class="stat-box"><div class="lbl">Best Score</div><div class="val" id="statBest">0</div></div>
+      <div class="stat-box"><div class="lbl">Wallet Cash</div><div class="val" style="color:var(--emerald);" id="statCash">₹0</div></div>
+      <div class="stat-box"><div class="lbl">Today Rank</div><div class="val" style="color:var(--cyan);" id="statRank">—</div></div>
+    </div>
 
-    // =========================================================================
-    // 3. SYNTHESIZED WEB AUDIO SOUND EFFECTS
-    // =========================================================================
-    let audioCtx = null;
-    let isMuted = false;
+    <button class="btn btn-primary" id="btnStart">🏍️ START RIDE</button>
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    <div class="card">
+      <div class="card-title">
+        <span>🔧 Bike Upgrade Garage</span>
+        <span style="color:var(--emerald);" id="garageCashLbl">₹0</span>
+      </div>
+      <div class="garage-grid" id="garageGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🏆 Today's Top 50 Riders</span>
+        <button class="icon-btn" id="btnRefreshHome" style="padding:3px 8px;font-size:11px;">↻ Refresh</button>
+      </div>
+      <div class="lb-list" id="homeLbList"></div>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="screen-game" class="screen">
+    <div class="hud">
+      <div>SCORE: <span style="color:var(--accent);" id="hudScore">0</span> (<span id="hudMult">1x</span>)</div>
+      <div class="hud-zone" id="hudZone">MORNING CITY</div>
+      <div>CASH: <span style="color:var(--emerald);" id="hudCash">₹0</span> <span id="hudShield"></span></div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="controls">
+      <button class="ctrl-btn" id="ctrlLeft">◀ LEFT</button>
+      <button class="ctrl-btn" id="ctrlJump">▲ JUMP</button>
+      <button class="ctrl-btn" id="ctrlRight">RIGHT ▶</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER / RESULTS SCREEN -->
+  <div id="screen-over" class="screen">
+    <div class="hero">
+      <p id="overReason">SHIFT COMPLETE</p>
+      <h1 style="font-size:32px;color:var(--accent);margin:4px 0;" id="overScore">0</h1>
+      <p id="overSub">+₹0 Earned • New Personal Best!</p>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;">YOUR LIVE POSITION TODAY</div>
+      <div style="font-size:24px;font-weight:900;color:var(--cyan);margin-top:2px;" id="overRank">Syncing...</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="overGap"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button class="btn btn-secondary" id="btnToGarage">🔧 GARAGE</button>
+      <button class="btn btn-primary" id="btnPlayAgain">🏍️ RIDE AGAIN</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🏆 Live Top 50 Leaderboard</span>
+        <button class="icon-btn" id="btnRefreshOver" style="padding:3px 8px;font-size:11px;">↻ Refresh</button>
+      </div>
+      <div class="lb-list" id="overLbList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAINER ADMIN MODAL -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="font-size:16px;">🛡️ Trainer Session Control</h3>
+      <button class="icon-btn" id="btnAdminClose">✕</button>
+    </div>
+    <div id="adminAuthBox">
+      <div class="field">
+        <label>ENTER TRAINER PIN (Default: 1234)</label>
+        <input id="inpPin" type="password" inputmode="numeric" placeholder="••••" />
+      </div>
+      <button class="btn btn-primary" id="btnPinUnlock">Unlock Admin Dashboard</button>
+    </div>
+    <div id="adminPanelBox" style="display:none;flex-direction:column;gap:10px;">
+      <div class="stat-box" style="text-align:left;padding:10px 12px;">
+        <div class="lbl">Cloud Sync Status</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px;" id="adminStatusText">Checking...</div>
+      </div>
+      <button class="btn btn-secondary" id="btnAdminTest">🔄 Sync & Refresh Top 50 Now</button>
+      <button class="btn btn-emerald" id="btnAdminCsv">📥 Download Top 50 CSV (Excel)</button>
+      <button class="btn btn-primary" id="btnAdminLock">🔒 Lock Session (Stop New Scores)</button>
+      <button class="btn btn-danger" id="btnAdminReset">🗑️ Reset Today's Leaderboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PASTE YOUR GOOGLE APPS SCRIPT /exec URL INSIDE THE QUOTES:
+const LIVE_API_URL = "https://script.google.com/macros/s/AKfycbx-HGBygBObpuNKSSKdx0H9antHhp6XaBHP7V3yPBltqKZNP5akBbpg4R02jdy9-8wV/exec";
+// ============================================================
+
+const BIKES = [
+  { name: "100cc Commuter", mult: 1.0, cost: 0 },
+  { name: "150cc Street",   mult: 1.5, cost: 300 },
+  { name: "250cc Cruiser",  mult: 2.2, cost: 800 },
+  { name: "400cc Tourer",   mult: 3.2, cost: 1800 },
+  { name: "650cc Superbike",mult: 4.5, cost: 3500 }
+];
+
+const state = {
+  name: localStorage.getItem("hh_name") || "",
+  city: localStorage.getItem("hh_city") || "",
+  best: Number(localStorage.getItem("hh_best") || 0),
+  cash: Number(localStorage.getItem("hh_cash") || 0),
+  bikeLv: Number(localStorage.getItem("hh_bike") || 0),
+  multLv: Number(localStorage.getItem("hh_mult") || 0),
+  magLv: Number(localStorage.getItem("hh_mag") || 0),
+  shieldLv: Number(localStorage.getItem("hh_shield") || 0),
+  muted: false,
+  sessionStatus: "OPEN",
+  serverDate: "",
+  serverEpoch: 1,
+  leaderboard: []
+};
+
+// Audio Synthesizer
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+function beep(freq, type = "sine", dur = 0.09, vol = 0.08) {
+  if (state.muted) return;
+  try {
+    if (!actx) actx = new AudioCtx();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+
+// Cloud Sync via Mobile-Safe GET Query Parameters
+async function cloudCall(params = {}) {
+  const pill = document.getElementById("syncPill");
+  if (!LIVE_API_URL || !LIVE_API_URL.startsWith("http")) {
+    pill.textContent = "Local Mode";
+    pill.className = "sync-pill err";
+    return null;
+  }
+  try {
+    const qs = new URLSearchParams({ ...params, _t: Date.now() });
+    const res = await fetch(LIVE_API_URL + "?" + qs.toString(), { method: "GET", redirect: "follow" });
+    const data = await res.json();
+    if (data && data.ok) {
+      state.leaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+      state.sessionStatus = data.status || "OPEN";
+      state.serverDate = data.date || "";
+      state.serverEpoch = data.epoch || 1;
+      pill.textContent = `🟢 Live (${state.leaderboard.length})`;
+      pill.className = "sync-pill live";
+      applySessionLockUI();
+      renderAllLeaderboards();
+      return data;
     }
+  } catch (err) {
+    pill.textContent = "🟠 Sync Retry";
+    pill.className = "sync-pill err";
+  }
+  return null;
+}
 
-    function playTone(f1, f2, dur, type = 'sine', vol = 0.08, delay = 0) {
-      if (isMuted || !audioCtx) return;
-      try {
-        const t0 = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(f1, t0);
-        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-        gain.gain.setValueAtTime(0.001, t0);
-        gain.gain.linearRampToValueAtTime(vol, t0 + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t0);
-        osc.stop(t0 + dur + 0.02);
-      } catch (_) {}
+function applySessionLockUI() {
+  const locked = state.sessionStatus === "LOCKED";
+  document.getElementById("lockedBanner").style.display = locked ? "block" : "none";
+  const btnStart = document.getElementById("btnStart");
+  const btnAgain = document.getElementById("btnPlayAgain");
+  btnStart.disabled = locked;
+  btnStart.textContent = locked ? "🔒 SESSION ENDED" : "🏍️ START RIDE";
+  btnAgain.disabled = locked;
+  btnAgain.textContent = locked ? "🔒 ENDED" : "🏍️ RIDE AGAIN";
+  const lockAdminBtn = document.getElementById("btnAdminLock");
+  if (lockAdminBtn) {
+    lockAdminBtn.textContent = locked ? "🔓 Unlock Session (Resume)" : "🔒 Lock Session (Stop New Scores)";
+  }
+}
+
+function getTotalMultiplier() {
+  return Number((BIKES[state.bikeLv].mult + state.multLv * 0.5).toFixed(1));
+}
+
+function renderHome() {
+  document.getElementById("inpName").value = state.name;
+  document.getElementById("inpCity").value = state.city;
+  document.getElementById("statBest").textContent = state.best.toLocaleString();
+  document.getElementById("statCash").textContent = "₹" + state.cash.toLocaleString();
+  document.getElementById("garageCashLbl").textContent = "Wallet: ₹" + state.cash.toLocaleString();
+
+  const nextBike = BIKES[state.bikeLv + 1];
+  const multCost = (state.multLv + 1) * 400;
+  const magCost = (state.magLv + 1) * 350;
+  const shCost = (state.shieldLv + 1) * 500;
+
+  const items = [
+    {
+      id: "bike",
+      title: `🏍️ ${BIKES[state.bikeLv].name}`,
+      sub: nextBike ? `Next: ${nextBike.name} (${nextBike.mult}x)` : "MAX TIER UNLOCKED",
+      cost: nextBike ? nextBike.cost : null
+    },
+    {
+      id: "mult",
+      title: `⚡ Commission ${getTotalMultiplier()}x`,
+      sub: state.multLv < 4 ? "Upgrade +0.5x Score" : "MAX MULTIPLIER",
+      cost: state.multLv < 4 ? multCost : null
+    },
+    {
+      id: "mag",
+      title: `🧲 Cash Magnet Lv.${state.magLv}`,
+      sub: state.magLv < 3 ? "Pulls nearby cash" : "MAX RANGE",
+      cost: state.magLv < 3 ? magCost : null
+    },
+    {
+      id: "shield",
+      title: `⛑️ Helmet Shield Lv.${state.shieldLv}`,
+      sub: state.shieldLv < 2 ? "Survive crash per run" : "MAX SHIELD",
+      cost: state.shieldLv < 2 ? shCost : null
     }
+  ];
 
-    const SFX = {
-      rev() {
-        playTone(110, 240, 0.28, 'sawtooth', 0.09, 0);
-        playTone(140, 320, 0.25, 'triangle', 0.08, 0.08);
-      },
-      lane() {
-        playTone(320, 480, 0.08, 'triangle', 0.07, 0);
-      },
-      jump() {
-        playTone(260, 580, 0.14, 'sine', 0.1, 0);
-      },
-      cash() {
-        playTone(784, 1046, 0.09, 'sine', 0.09, 0);
-        playTone(1046, 1318, 0.11, 'sine', 0.08, 0.05);
-      },
-      vip() {
-        playTone(587, 880, 0.1, 'triangle', 0.1, 0);
-        playTone(880, 1174, 0.14, 'triangle', 0.1, 0.06);
-        playTone(1174, 1568, 0.18, 'sine', 0.09, 0.12);
-      },
-      nitro() {
-        playTone(160, 520, 0.35, 'sawtooth', 0.1, 0);
-        playTone(320, 780, 0.35, 'triangle', 0.09, 0.04);
-      },
-      shieldBlock() {
-        playTone(620, 220, 0.22, 'square', 0.1, 0);
-        playTone(880, 440, 0.18, 'sine', 0.09, 0.04);
-      },
-      crash() {
-        playTone(160, 42, 0.32, 'sawtooth', 0.14, 0);
-      },
-      upgrade() {
-        playTone(523, 659, 0.1, 'triangle', 0.09, 0);
-        playTone(659, 1046, 0.18, 'triangle', 0.09, 0.07);
-      }
-    };
+  const grid = document.getElementById("garageGrid");
+  grid.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "upg-btn";
+    b.disabled = !it.cost || state.cash < it.cost;
+    b.innerHTML = `
+      <div class="u-top"><span>${it.title}</span></div>
+      <div class="u-sub">${it.sub}</div>
+      <div class="u-cost">${it.cost ? "Upgrade: ₹" + it.cost : "✓ MAXED"}</div>
+    `;
+    b.onclick = () => buyUpgrade(it.id, it.cost);
+    grid.appendChild(b);
+  });
 
-    // =========================================================================
-    // 4. IST DAILY RESET, LIVE GOOGLE SHEETS SYNC & PERSISTENT PROFILE
-    // =========================================================================
-    const LS_PROFILE = 'hh_rider_profile_v2';
-    const LS_EPOCH   = 'hh_rider_local_epoch_v2';
-    const LS_LOCK    = 'hh_rider_local_lock_v2';
+  renderAllLeaderboards();
+}
 
-    const profile = {
-      id: '',
-      name: '',
-      city: '',
-      wallet: 0,
-      bestScore: 0,
-      bestDate: '',
-      runsPlayed: 0,
-      bikeLevel: 1,    // 1..5
-      multLevel: 1,    // 1..5
-      magnetLevel: 1,  // 1..5
-      shieldLevel: 1   // 1..5
-    };
+function buyUpgrade(id, cost) {
+  if (!cost || state.cash < cost) return;
+  state.cash -= cost;
+  if (id === "bike") state.bikeLv++;
+  if (id === "mult") state.multLv++;
+  if (id === "mag") state.magLv++;
+  if (id === "shield") state.shieldLv++;
+  localStorage.setItem("hh_cash", state.cash);
+  localStorage.setItem("hh_bike", state.bikeLv);
+  localStorage.setItem("hh_mult", state.multLv);
+  localStorage.setItem("hh_mag", state.magLv);
+  localStorage.setItem("hh_shield", state.shieldLv);
+  beep(660, "triangle", 0.14, 0.1);
+  renderHome();
+}
 
-    let currentIstDate = '';
-    let currentEpoch = 1;
-    let sessionStatus = 'OPEN'; // 'OPEN' | 'LOCKED'
-    let leaderboard = [];
-    let pollInterval = null;
-    let slowMoTimer = 0;
+function renderAllLeaderboards() {
+  const list = state.leaderboard;
+  const meIdx = list.findIndex(r => r.name.trim().toLowerCase() === state.name.trim().toLowerCase());
+  document.getElementById("statRank").textContent = meIdx >= 0 ? `#${meIdx + 1}` : "—";
 
-    function getTodayIST() {
-      try {
-        const parts = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Kolkata',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).formatToParts(new Date());
-        const y = parts.find((p) => p.type === 'year').value;
-        const m = parts.find((p) => p.type === 'month').value;
-        const d = parts.find((p) => p.type === 'day').value;
-        return `${y}-${m}-${d}`;
-      } catch (_) {
-        return new Date().toISOString().slice(0, 10);
-      }
+  if (meIdx >= 0) {
+    document.getElementById("overRank").textContent = `#${meIdx + 1} of ${list.length} Riders`;
+    if (meIdx === 0) {
+      document.getElementById("overGap").textContent = "👑 You are #1 on Today's Board!";
+    } else {
+      const above = list[meIdx - 1];
+      const diff = (above.score - list[meIdx].score) + 1;
+      document.getElementById("overGap").textContent = `${diff.toLocaleString()} pts behind #${meIdx} (${above.name})`;
     }
+  } else if (list.length > 0) {
+    document.getElementById("overRank").textContent = `Top 50 Cut: ${list[list.length - 1].score.toLocaleString()} pts`;
+    document.getElementById("overGap").textContent = "Upgrade your bike in the Garage to climb higher!";
+  } else {
+    document.getElementById("overRank").textContent = LIVE_API_URL ? "1st Rider on Board!" : "Paste /exec URL to sync";
+    document.getElementById("overGap").textContent = "";
+  }
 
-    function sanitizeId(s) {
-      return String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '_') || 'rider';
+  ["homeLbList", "overLbList"].forEach(elId => {
+    const box = document.getElementById(elId);
+    if (!list.length) {
+      box.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:14px;">No rides recorded yet today. Start riding to claim #1!</div>`;
+      return;
     }
-
-    function getLocalBoardKey() {
-      return `hh_board_${currentIstDate}_ep_${currentEpoch}`;
-    }
-
-    function loadState() {
-      currentIstDate = getTodayIST();
-      currentEpoch = Number(localStorage.getItem(LS_EPOCH) || 1);
-      sessionStatus = localStorage.getItem(LS_LOCK) === 'LOCKED' ? 'LOCKED' : 'OPEN';
-
-      try {
-        const savedProf = localStorage.getItem(LS_PROFILE);
-        if (savedProf) Object.assign(profile, JSON.parse(savedProf));
-      } catch (_) {}
-
-      // Reset daily personal best if the IST date changed
-      if (profile.bestDate !== currentIstDate) {
-        profile.bestScore = 0;
-        profile.bestDate = currentIstDate;
-        saveProfile();
-      }
-
-      if (!LIVE_API_URL) {
-        loadLocalFallbackBoard();
-      }
-    }
-
-    function loadLocalFallbackBoard() {
-      const key = getLocalBoardKey();
-      try {
-        const raw = localStorage.getItem(key);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            leaderboard = parsed;
-            sortLeaderboard();
-            return;
-          }
-        }
-      } catch (_) {}
-
-      leaderboard = SEEDED_RIDERS.map((r, i) => ({
-        id: `seed_${i}`,
-        name: r.name,
-        city: r.city,
-        score: r.score,
-        bike: r.bike,
-        updatedAt: Date.now() - (i + 1) * 30000
-      }));
-      saveLocalFallbackBoard();
-    }
-
-    function saveLocalFallbackBoard() {
-      try {
-        localStorage.setItem(getLocalBoardKey(), JSON.stringify(leaderboard));
-      } catch (_) {}
-    }
-
-    function saveProfile() {
-      try {
-        localStorage.setItem(LS_PROFILE, JSON.stringify(profile));
-      } catch (_) {}
-    }
-
-    function sortLeaderboard() {
-      leaderboard.sort((a, b) => b.score - a.score || (a.updatedAt || 0) - (b.updatedAt || 0));
-      if (leaderboard.length > 50) leaderboard = leaderboard.slice(0, 50);
-    }
-
-    async function fetchLiveLeaderboard() {
-      if (!LIVE_API_URL) {
-        refreshGarageAndLeaderboards();
-        applySessionLock();
-        return;
-      }
-      try {
-        const sep = LIVE_API_URL.includes('?') ? '&' : '?';
-        const res = await fetch(`${LIVE_API_URL}${sep}t=${Date.now()}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.ok) {
-          if (data.date) currentIstDate = data.date;
-          if (data.epoch) currentEpoch = Number(data.epoch);
-          if (data.status) sessionStatus = data.status;
-
-          if (Array.isArray(data.leaderboard)) {
-            leaderboard = data.leaderboard.map((item) => ({
-              id: sanitizeId(item.name),
-              name: String(item.name || 'Rider'),
-              city: String(item.city || ''),
-              score: Number(item.score) || 0,
-              bike: String(item.bike || '100cc')
-            }));
-            sortLeaderboard();
-
-            // Sync personal best from server if matched
-            if (profile.name) {
-              const mine = leaderboard.find((x) => x.name.toLowerCase() === profile.name.toLowerCase());
-              if (mine && mine.score > profile.bestScore) {
-                profile.bestScore = mine.score;
-                saveProfile();
-              } else if (!mine && leaderboard.length === 0) {
-                // Admin reset the board
-                profile.bestScore = 0;
-                saveProfile();
-              }
-            }
-          }
-          refreshGarageAndLeaderboards();
-          applySessionLock();
-        }
-      } catch (_) {}
-    }
-
-    async function recordRunResult(runScore, cashEarned) {
-      profile.runsPlayed += 1;
-      profile.wallet += cashEarned;
-      if (profile.bestDate !== currentIstDate) {
-        profile.bestScore = 0;
-        profile.bestDate = currentIstDate;
-      }
-
-      const existing = leaderboard.find((x) => x.name.toLowerCase() === profile.name.toLowerCase());
-      const prevBest = Math.max(profile.bestScore, existing ? existing.score : 0);
-      const isNewBest = runScore > prevBest;
-      profile.bestScore = Math.max(prevBest, runScore);
-      saveProfile();
-
-      const bikeShort = BIKE_TIERS[profile.bikeLevel - 1].short;
-
-      if (!LIVE_API_URL) {
-        const entry = {
-          id: sanitizeId(profile.name),
-          name: profile.name,
-          city: profile.city,
-          score: profile.bestScore,
-          bike: bikeShort,
-          updatedAt: Date.now()
-        };
-        const idx = leaderboard.findIndex((x) => x.name.toLowerCase() === profile.name.toLowerCase());
-        if (idx >= 0) leaderboard[idx] = entry;
-        else leaderboard.push(entry);
-        sortLeaderboard();
-        saveLocalFallbackBoard();
-        refreshGarageAndLeaderboards();
-        return isNewBest;
-      }
-
-      // Live Google Apps Script POST (text/plain avoids CORS preflight)
-      try {
-        const res = await fetch(LIVE_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'submit',
-            name: profile.name,
-            city: profile.city,
-            score: profile.bestScore,
-            bike: bikeShort
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.leaderboard)) {
-            if (data.status) sessionStatus = data.status;
-            leaderboard = data.leaderboard.map((item) => ({
-              id: sanitizeId(item.name),
-              name: String(item.name || 'Rider'),
-              city: String(item.city || ''),
-              score: Number(item.score) || 0,
-              bike: String(item.bike || '100cc')
-            }));
-            sortLeaderboard();
-          }
-        }
-      } catch (_) {}
-
-      refreshGarageAndLeaderboards();
-      return isNewBest;
-    }
-
-    // =========================================================================
-    // 5. GARAGE UPGRADE CARDS & LEADERBOARD UI RENDERING
-    // =========================================================================
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function buyUpgrade(type) {
-      ensureAudio();
-      if (type === 'bike' && profile.bikeLevel < 5) {
-        const cost = BIKE_TIERS[profile.bikeLevel].cost;
-        if (profile.wallet >= cost) {
-          profile.wallet -= cost;
-          profile.bikeLevel += 1;
-          SFX.upgrade();
-          saveProfile();
-          refreshGarageAndLeaderboards();
-        }
-      } else if (type === 'mult' && profile.multLevel < 5) {
-        const cost = MULT_COSTS[profile.multLevel];
-        if (profile.wallet >= cost) {
-          profile.wallet -= cost;
-          profile.multLevel += 1;
-          SFX.upgrade();
-          saveProfile();
-          refreshGarageAndLeaderboards();
-        }
-      } else if (type === 'magnet' && profile.magnetLevel < 5) {
-        const cost = MAGNET_COSTS[profile.magnetLevel];
-        if (profile.wallet >= cost) {
-          profile.wallet -= cost;
-          profile.magnetLevel += 1;
-          SFX.upgrade();
-          saveProfile();
-          refreshGarageAndLeaderboards();
-        }
-      } else if (type === 'shield' && profile.shieldLevel < 5) {
-        const cost = SHIELD_COSTS[profile.shieldLevel];
-        if (profile.wallet >= cost) {
-          profile.wallet -= cost;
-          profile.shieldLevel += 1;
-          SFX.upgrade();
-          saveProfile();
-          refreshGarageAndLeaderboards();
-        }
-      }
-    }
-
-    function renderGarageCards(container) {
-      const bikeCur = BIKE_TIERS[profile.bikeLevel - 1];
-      const bikeNextCost = profile.bikeLevel < 5 ? BIKE_TIERS[profile.bikeLevel].cost : null;
-      const multNextCost = profile.multLevel < 5 ? MULT_COSTS[profile.multLevel] : null;
-      const magNextCost  = profile.magnetLevel < 5 ? MAGNET_COSTS[profile.magnetLevel] : null;
-      const shdNextCost  = profile.shieldLevel < 5 ? SHIELD_COSTS[profile.shieldLevel] : null;
-
-      const items = [
-        {
-          key: 'bike',
-          icon: '🏍️',
-          title: 'BIKE ENGINE',
-          sub: `Lv ${profile.bikeLevel}/5 (${bikeCur.short})`,
-          cost: bikeNextCost
-        },
-        {
-          key: 'mult',
-          icon: '⚡',
-          title: 'MULTIPLIER',
-          sub: `${profile.multLevel}x → ${Math.min(5, profile.multLevel + 1)}x`,
-          cost: multNextCost
-        },
-        {
-          key: 'magnet',
-          icon: '🧲',
-          title: 'CASH MAGNET',
-          sub: `Lv ${profile.magnetLevel}/5`,
-          cost: magNextCost
-        },
-        {
-          key: 'shield',
-          icon: '🛡️',
-          title: 'HELMET SHIELD',
-          sub: `Lv ${profile.shieldLevel}/5`,
-          cost: shdNextCost
-        }
-      ];
-
-      container.innerHTML = items.map((it) => {
-        const isMax = it.cost === null;
-        const canAfford = !isMax && profile.wallet >= it.cost;
-        return `
-          <button
-            type="button"
-            data-upg="${it.key}"
-            ${isMax || !canAfford ? 'disabled' : ''}
-            class="upg-btn btn-arcade p-2.5 rounded-xl border text-left flex items-center justify-between gap-1.5 transition ${
-              isMax
-                ? 'bg-slate-950/70 border-slate-800 opacity-75 cursor-default'
-                : canAfford
-                ? 'bg-slate-950 hover:bg-slate-800 border-amber-400/70 shadow-sm cursor-pointer'
-                : 'bg-slate-950/60 border-slate-800 opacity-60 cursor-not-allowed'
-            }"
-          >
-            <div class="min-w-0">
-              <div class="text-[10px] font-black text-white truncate">${it.icon} ${it.title}</div>
-              <div class="text-[10px] font-bold text-slate-400 truncate">${it.sub}</div>
-            </div>
-            <span class="shrink-0 font-mono-num text-[11px] font-black px-2 py-1 rounded-lg ${
-              isMax
-                ? 'bg-slate-800 text-slate-400'
-                : canAfford
-                ? 'bg-emerald-500 text-slate-950'
-                : 'bg-slate-900 text-slate-500'
-            }">
-              ${isMax ? 'MAX' : `₹${it.cost}`}
-            </span>
-          </button>
-        `;
-      }).join('');
-
-      container.querySelectorAll('.upg-btn').forEach((btn) => {
-        btn.addEventListener('click', () => buyUpgrade(btn.dataset.upg));
-      });
-    }
-
-    function isCurrentPlayerRow(row) {
-      if (!profile.name) return false;
-      return row.name.trim().toLowerCase() === profile.name.trim().toLowerCase();
-    }
-
-    function renderPodium(container) {
-      const medals = [
-        { icon: '🥇', cls: 'border-amber-400/60 bg-amber-500/10', txt: 'text-amber-400' },
-        { icon: '🥈', cls: 'border-slate-300/50 bg-slate-400/10', txt: 'text-slate-200' },
-        { icon: '🥉', cls: 'border-orange-400/50 bg-orange-500/10', txt: 'text-orange-300' }
-      ];
-      container.innerHTML = medals.map((m, i) => {
-        const r = leaderboard[i];
-        if (!r) return `<div class="rounded-xl border border-slate-800 bg-slate-950 p-2 text-center text-xs text-slate-500">--</div>`;
-        const isMe = isCurrentPlayerRow(r);
-        return `
-          <div class="rounded-xl border ${m.cls} p-2 text-center overflow-hidden">
-            <div class="text-sm leading-none">${m.icon}</div>
-            <div class="text-[11px] font-extrabold text-white truncate mt-1">${escapeHtml(r.name)}${isMe ? ' (YOU)' : ''}</div>
-            <div class="text-[9px] text-slate-400 truncate">${escapeHtml(r.city)}</div>
-            <div class="font-mono-num text-xs font-black ${m.txt} mt-0.5">${r.score.toLocaleString()}</div>
+    box.innerHTML = list.map((r, i) => {
+      const isMe = r.name.trim().toLowerCase() === state.name.trim().toLowerCase();
+      const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+      const rCls = i === 0 ? "r1" : i === 1 ? "r2" : i === 2 ? "r3" : "";
+      return `
+        <div class="lb-row ${isMe ? "me" : ""}">
+          <div class="lb-rank ${rCls}">${medal}</div>
+          <div class="lb-info">
+            <div class="lb-name">${escapeHtml(r.name)} ${isMe ? "(YOU)" : ""}</div>
+            <div class="lb-meta">${escapeHtml(r.city)} • ${escapeHtml(r.bike || "100cc")}</div>
           </div>
-        `;
-      }).join('');
-    }
+          <div class="lb-score">${Number(r.score).toLocaleString()}</div>
+        </div>
+      `;
+    }).join("");
+  });
+}
 
-    function renderRosterRows(container) {
-      if (leaderboard.length <= 3) {
-        container.innerHTML = `<div class="text-center text-[11px] text-slate-500 py-2">More riders will appear here as they finish rides!</div>`;
-        return;
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// ============================================================
+// 3-LANE 3D PERSPECTIVE MOTORCYCLE ENDLESS RUNNER ENGINE
+// ============================================================
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let running = false, animId = null;
+let lane = 1, targetLane = 1, jumpY = 0, jumpVel = 0;
+let score = 0, runCash = 0, speed = 0.011, shields = 0;
+let entities = [], spawnTimer = 0, roadOffset = 0;
+
+function startGame() {
+  const n = document.getElementById("inpName").value.trim();
+  const c = document.getElementById("inpCity").value.trim();
+  if (!n || !c) {
+    alert("Please enter both your Name and City to join the leaderboard.");
+    return;
+  }
+  state.name = n;
+  state.city = c;
+  localStorage.setItem("hh_name", n);
+  localStorage.setItem("hh_city", c);
+
+  if (state.sessionStatus === "LOCKED") return;
+
+  showScreen("screen-game");
+  canvas.width = canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2);
+  canvas.height = canvas.clientHeight * Math.min(window.devicePixelRatio || 1, 2);
+
+  lane = 1; targetLane = 1; jumpY = 0; jumpVel = 0;
+  score = 0; runCash = 0; speed = 0.0115;
+  shields = state.shieldLv;
+  entities = []; spawnTimer = 0; roadOffset = 0;
+  running = true;
+  beep(440, "sine", 0.1, 0.08);
+  lastTs = performance.now();
+  animId = requestAnimationFrame(loop);
+}
+
+function moveLeft()  { if (running && targetLane > 0) { targetLane--; beep(300, "sine", 0.05, 0.05); } }
+function moveRight() { if (running && targetLane < 2) { targetLane++; beep(340, "sine", 0.05, 0.05); } }
+function doJump()    { if (running && jumpY === 0) { jumpVel = 16; beep(520, "triangle", 0.1, 0.07); } }
+
+document.getElementById("ctrlLeft").onclick = moveLeft;
+document.getElementById("ctrlRight").onclick = moveRight;
+document.getElementById("ctrlJump").onclick = doJump;
+
+window.addEventListener("keydown", e => {
+  if (!running) return;
+  if (e.key === "ArrowLeft" || e.key === "a") moveLeft();
+  if (e.key === "ArrowRight" || e.key === "d") moveRight();
+  if (e.key === "ArrowUp" || e.key === " " || e.key === "w") doJump();
+});
+
+let touchX = 0, touchY = 0;
+canvas.addEventListener("touchstart", e => {
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+canvas.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 22) {
+    dx < 0 ? moveLeft() : moveRight();
+  } else if (dy < -22) {
+    doJump();
+  }
+}, { passive: true });
+
+function project(z, laneIdx, w, h) {
+  // z: 0 (horizon) -> 1 (player)
+  const horizonY = h * 0.26;
+  const playerY = h * 0.86;
+  const y = horizonY + (playerY - horizonY) * Math.pow(z, 1.35);
+  const roadW = w * (0.14 + 0.78 * Math.pow(z, 1.25));
+  const laneW = roadW / 3;
+  const x = (w / 2) + (laneIdx - 1) * laneW;
+  const scale = 0.22 + 0.88 * z;
+  return { x, y, roadW, laneW, scale };
+}
+
+let lastTs = 0;
+function loop(ts) {
+  if (!running) return;
+  const dt = Math.min((ts - lastTs) / 16.67, 2.2);
+  lastTs = ts;
+
+  const mult = getTotalMultiplier();
+  speed = Math.min(0.025, speed + 0.0000045 * dt);
+  score += speed * 420 * mult * dt;
+  roadOffset = (roadOffset + speed * 8 * dt) % 1;
+
+  lane += (targetLane - lane) * 0.24 * dt;
+  if (jumpY > 0 || jumpVel !== 0) {
+    jumpY += jumpVel * dt;
+    jumpVel -= 1.05 * dt;
+    if (jumpY <= 0) { jumpY = 0; jumpVel = 0; }
+  }
+
+  // Spawn Obstacles & Cash
+  spawnTimer -= speed * dt;
+  if (spawnTimer <= 0) {
+    spawnTimer = Math.max(0.32, 0.62 - score * 0.000012);
+    const l1 = Math.floor(Math.random() * 3);
+    const r = Math.random();
+    if (r < 0.42) {
+      entities.push({ z: 0.02, lane: l1, type: "auto" }); // Tall vehicle - switch lane
+      if (Math.random() < 0.45) {
+        const l2 = (l1 + 1 + Math.floor(Math.random() * 2)) % 3;
+        entities.push({ z: 0.02, lane: l2, type: Math.random() < 0.25 ? "vip" : "cash" });
       }
-      container.innerHTML = leaderboard.slice(3, 50).map((r, idx) => {
-        const rank = idx + 4;
-        const isMe = isCurrentPlayerRow(r);
-        return `
-          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border ${
-            isMe ? 'bg-amber-500/15 border-amber-400/70' : 'bg-slate-900 border-slate-800'
-          }">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="font-mono-num w-7 text-xs font-black ${isMe ? 'text-amber-400' : 'text-slate-500'}">#${rank}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white truncate">
-                  ${escapeHtml(r.name)}
-                  ${isMe ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black">YOU</span>' : ''}
-                </div>
-                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(r.city)}${r.bike ? ` • ${escapeHtml(r.bike)}` : ''}</div>
-              </div>
-            </div>
-            <span class="font-mono-num text-xs font-black ${isMe ? 'text-amber-400' : 'text-emerald-400'}">
-              ${r.score.toLocaleString()}
-            </span>
-          </div>
-        `;
-      }).join('');
+    } else if (r < 0.72) {
+      entities.push({ z: 0.02, lane: l1, type: "barrier" }); // Low obstacle - jump or switch
+    } else {
+      entities.push({ z: 0.02, lane: l1, type: Math.random() < 0.22 ? "vip" : "cash" });
     }
+  }
 
-    function getRankSummaryText() {
-      const total = leaderboard.length;
-      const myIdx = leaderboard.findIndex((x) => isCurrentPlayerRow(x));
-      if (myIdx < 0) return null;
-      const myRank = myIdx + 1;
-      if (myRank === 1) {
-        return { main: `Your Rank: #1 of ${total}`, sub: '👑 #1 HIGHWAY KING!' };
+  // Update Entities & Collisions
+  for (let i = entities.length - 1; i >= 0; i--) {
+    const ent = entities[i];
+    ent.z += speed * dt;
+
+    // Cash Magnet pull
+    if ((ent.type === "cash" || ent.type === "vip") && state.magLv > 0 && ent.z > 0.55) {
+      if (Math.abs(ent.lane - lane) <= state.magLv * 0.85) {
+        ent.lane += (lane - ent.lane) * 0.16 * dt;
       }
-      const ahead = leaderboard[myIdx - 1];
-      const diff = Math.max(1, ahead.score - leaderboard[myIdx].score + 1);
-      return {
-        main: `Your Rank: #${myRank} of ${total}`,
-        sub: `${diff.toLocaleString()} pts behind #${myRank - 1} (${ahead.name})`
-      };
     }
 
-    function refreshGarageAndLeaderboards() {
-      const bikeCur = BIKE_TIERS[profile.bikeLevel - 1];
-      document.getElementById('lobbyBikeLabel').textContent = `Lv ${profile.bikeLevel} • ${bikeCur.name}`;
-      document.getElementById('lobbyWalletCash').textContent = `₹${profile.wallet.toLocaleString()}`;
-      document.getElementById('lobbyMultPreview').textContent = `MULTIPLIER: ${profile.multLevel}x`;
-      document.getElementById('lobbyDateBadge').textContent = `${currentIstDate} • Auto-Resets Daily`;
-
-      const rankInfo = getRankSummaryText();
-      const lobbyRankEl = document.getElementById('lobbyRankBanner');
-      if (rankInfo) {
-        lobbyRankEl.textContent = `${rankInfo.main} • ${rankInfo.sub}`;
-        lobbyRankEl.classList.remove('hidden');
+    if (ent.z >= 0.92 && ent.z <= 1.03 && Math.abs(ent.lane - lane) < 0.44) {
+      if (ent.type === "cash") {
+        runCash += 50;
+        score += 100 * mult;
+        beep(880, "sine", 0.08, 0.08);
+        entities.splice(i, 1);
+        continue;
+      } else if (ent.type === "vip") {
+        runCash += 200;
+        score += 350 * mult;
+        beep(1120, "triangle", 0.14, 0.1);
+        entities.splice(i, 1);
+        continue;
+      } else if (ent.type === "barrier" && jumpY > 28) {
+        // Safely jumped over barrier
       } else {
-        lobbyRankEl.classList.add('hidden');
-      }
-
-      renderGarageCards(document.getElementById('lobbyGarageGrid'));
-      renderPodium(document.getElementById('lobbyPodium'));
-      renderRosterRows(document.getElementById('lobbyFullList'));
-
-      // Admin metadata
-      document.getElementById('adminConnBadge').textContent = LIVE_API_URL ? 'Connected to Google Sheets' : 'Local Preview Mode';
-      document.getElementById('adminConnBadge').className = LIVE_API_URL ? 'font-extrabold text-emerald-400' : 'font-extrabold text-amber-400';
-      document.getElementById('adminDateEpoch').textContent = `${currentIstDate} • Batch #${currentEpoch}`;
-
-      if (!document.getElementById('gameOverModal').classList.contains('hidden')) {
-        document.getElementById('goWalletTotal').textContent = `₹${profile.wallet.toLocaleString()}`;
-        document.getElementById('goBikeSpec').textContent = `Lv ${profile.bikeLevel} • ${profile.multLevel}x`;
-        renderGarageCards(document.getElementById('goGarageGrid'));
-        renderGameOverBoard();
-      }
-    }
-
-    function renderGameOverBoard() {
-      const total = leaderboard.length;
-      document.getElementById('goTotalPlayers').textContent = `${total} RIDERS`;
-
-      const rankInfo = getRankSummaryText();
-      if (rankInfo) {
-        document.getElementById('goRankText').textContent = rankInfo.main;
-        document.getElementById('goGapText').textContent = rankInfo.sub;
-      } else {
-        document.getElementById('goRankText').textContent = `Rank #-- of ${total}`;
-        document.getElementById('goGapText').textContent = 'Upgrade & ride again!';
-      }
-
-      renderPodium(document.getElementById('goPodium'));
-      renderRosterRows(document.getElementById('goLeaderboardList'));
-    }
-
-    function applySessionLock() {
-      const isLocked = sessionStatus === 'LOCKED';
-      const modal = document.getElementById('sessionLockedModal');
-      const lobbyBanner = document.getElementById('lobbyLockedBanner');
-      const startBtn = document.getElementById('startRideBtn');
-      const statusEl = document.getElementById('adminLockStatus');
-      const btn = document.getElementById('toggleLockBtn');
-
-      lobbyBanner.classList.toggle('hidden', !isLocked);
-      startBtn.disabled = isLocked;
-      startBtn.classList.toggle('opacity-40', isLocked);
-      startBtn.classList.toggle('cursor-not-allowed', isLocked);
-
-      if (isLocked) {
-        statusEl.textContent = 'LOCKED';
-        statusEl.className = 'text-[11px] font-bold text-rose-400';
-        btn.textContent = 'Unlock Session';
-        renderPodium(document.getElementById('lockedPodium'));
-        renderRosterRows(document.getElementById('lockedList'));
-        if (state !== 'PLAYING') {
-          modal.classList.remove('hidden');
-        }
-      } else {
-        statusEl.textContent = 'OPEN';
-        statusEl.className = 'text-[11px] font-bold text-emerald-400';
-        btn.textContent = 'Lock Session';
-        modal.classList.add('hidden');
-      }
-    }
-
-    // =========================================================================
-    // 6. 3-LANE 3D-PERSPECTIVE HIGHWAY ENGINE (60FPS CANVAS)
-    // =========================================================================
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const canvasContainer = document.getElementById('canvasContainer');
-
-    let W = 420;
-    let H = 720;
-
-    // Perspective Road Geometry
-    let horizonY = 180;
-    let bottomY = 720;
-    let roadTopHalfW = 42;
-    let roadBotHalfW = 220;
-
-    let state = 'LOBBY'; // LOBBY | PLAYING | GAMEOVER
-    let lastTime = 0;
-    let runTime = 0;
-    let roadScroll = 0;
-
-    // Run Stats
-    let rawDistance = 0;
-    let bonusPoints = 0;
-    let runScore = 0;
-    let runCash = 0;
-    let speedZ = 0.62; // z-units per second (z=0 horizon -> z=1 camera)
-
-    // Rider State (Lanes: -1 = Left, 0 = Center, 1 = Right)
-    const rider = {
-      lane: 0,
-      visualLane: 0,
-      jumpZ: 0,
-      jumpVel: 0,
-      onGround: true,
-      hasShield: false,
-      shieldHitsLeft: 0,
-      nitroTimer: 0,
-      invulnFlash: 0,
-      tilt: 0
-    };
-
-    let entities = []; // { kind: 'obstacle'|'pickup', type, lane, z, collected }
-    let particles = [];
-    let popups = [];
-    let nextSpawnZ = 0.25;
-    let spawnCooldown = 0.65;
-
-    function resizeCanvas() {
-      const rect = canvasContainer.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(300, rect.width);
-      H = Math.max(320, rect.height);
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      horizonY = Math.floor(H * 0.27);
-      bottomY = H;
-      roadTopHalfW = Math.max(28, W * 0.085);
-      roadBotHalfW = Math.min(W * 0.48, 250);
-    }
-
-    // Project 3D road coordinates (lane -1..1, z 0..1.15) to 2D screen space
-    function projectRoad(lane, z) {
-      // Non-linear perspective curve so distant objects compress naturally toward horizon
-      const p = Math.pow(Math.max(0, z), 1.45);
-      const y = horizonY + p * (bottomY - horizonY);
-      const halfW = roadTopHalfW + p * (roadBotHalfW - roadTopHalfW);
-      const laneOffset = lane * (halfW * 0.62);
-      const x = W / 2 + laneOffset;
-      const scale = 0.16 + p * 0.92;
-      return { x, y, halfW, scale, p };
-    }
-
-    function startNewRide() {
-      if (sessionStatus === 'LOCKED') {
-        applySessionLock();
-        return;
-      }
-
-      state = 'PLAYING';
-      runTime = 0;
-      rawDistance = 0;
-      bonusPoints = 0;
-      runScore = 0;
-      runCash = 0;
-      slowMoTimer = 0;
-
-      const bikeSpec = BIKE_TIERS[profile.bikeLevel - 1];
-      speedZ = 0.56 * bikeSpec.speedMult;
-
-      rider.lane = 0;
-      rider.visualLane = 0;
-      rider.jumpZ = 0;
-      rider.jumpVel = 0;
-      rider.onGround = true;
-      rider.nitroTimer = 0;
-      rider.invulnFlash = 0;
-      rider.tilt = 0;
-
-      // Activate Helmet Shield (always 1 crash shield equipped)
-      rider.shieldHitsLeft = 1;
-      rider.hasShield = true;
-
-      entities = [];
-      particles = [];
-      popups = [];
-      spawnCooldown = 0.7;
-
-      document.getElementById('gameHud').classList.remove('hidden');
-      document.getElementById('thumbControls').classList.remove('hidden');
-      document.getElementById('hudMultBadge').textContent = `${profile.multLevel}x`;
-      document.getElementById('hudShieldBadge').classList.remove('hidden');
-      document.getElementById('hudNitroBadge').classList.add('hidden');
-
-      // Show 3-second visual swipe arrows on first run
-      if (profile.runsPlayed === 0) {
-        const hint = document.getElementById('firstRunOverlay');
-        hint.classList.remove('hidden');
-        setTimeout(() => hint.classList.add('hidden'), 3000);
-      }
-
-      SFX.rev();
-    }
-
-    function shiftLane(dir) {
-      if (state !== 'PLAYING') return;
-      const target = Math.max(-1, Math.min(1, rider.lane + dir));
-      if (target !== rider.lane) {
-        rider.lane = target;
-        rider.tilt = dir * 0.35;
-        SFX.lane();
-      }
-    }
-
-    function triggerJump() {
-      if (state !== 'PLAYING') return;
-      if (rider.onGround) {
-        rider.onGround = false;
-        rider.jumpVel = 2.85;
-        SFX.jump();
-        // Tire dust burst
-        const riderScreenY = projectRoad(rider.visualLane, 0.86).y;
-        const riderScreenX = projectRoad(rider.visualLane, 0.86).x;
-        for (let i = 0; i < 7; i++) {
-          particles.push({
-            x: riderScreenX + (Math.random() - 0.5) * 20,
-            y: riderScreenY + 10,
-            vx: (Math.random() - 0.5) * 90,
-            vy: 30 + Math.random() * 50,
-            life: 0.3,
-            maxLife: 0.3,
-            size: 3 + Math.random() * 3,
-            color: '#CBD5E1'
-          });
-        }
-      }
-    }
-
-    // Touch Swipe Gesture Detection
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchActive = false;
-
-    canvas.addEventListener('pointerdown', (e) => {
-      if (state !== 'PLAYING') return;
-      touchActive = true;
-      touchStartX = e.clientX;
-      touchStartY = e.clientY;
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (!touchActive || state !== 'PLAYING') return;
-      const dx = e.clientX - touchStartX;
-      const dy = e.clientY - touchStartY;
-      if (Math.abs(dx) > 26 || Math.abs(dy) > 26) {
-        touchActive = false;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          shiftLane(dx > 0 ? 1 : -1);
-        } else if (dy < 0) {
-          triggerJump();
-        }
-      }
-    });
-
-    window.addEventListener('pointerup', () => { touchActive = false; });
-
-    // One-Handed Thumb Buttons
-    document.getElementById('btnTouchLeft').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftLane(-1); });
-    document.getElementById('btnTouchRight').addEventListener('pointerdown', (e) => { e.preventDefault(); shiftLane(1); });
-    document.getElementById('btnTouchJump').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerJump(); });
-
-    // Keyboard Support
-    window.addEventListener('keydown', (e) => {
-      if (state !== 'PLAYING') return;
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); shiftLane(-1); }
-      else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); shiftLane(1); }
-      else if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') { e.preventDefault(); triggerJump(); }
-    });
-
-    // =========================================================================
-    // 7. SPAWNER & COLLISION ENGINE
-    // =========================================================================
-    function spawnWave() {
-      const lanes = [-1, 0, 1];
-      // Shuffle lanes
-      for (let i = 2; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
-      }
-
-      // Always leave at least 1 lane completely open for fair play!
-      const obstacleCount = runScore > 2500 && Math.random() < 0.45 ? 2 : 1;
-      const obsTypes = ['pothole', 'barricade', 'auto', 'tempo'];
-
-      for (let i = 0; i < obstacleCount; i++) {
-        const t = obsTypes[Math.floor(Math.random() * obsTypes.length)];
-        entities.push({
-          kind: 'obstacle',
-          type: t,
-          lane: lanes[i],
-          z: 0.02,
-          hit: false
-        });
-      }
-
-      // Spawn a line of Cash / VIP / Nitro in the safe open lane
-      const safeLane = lanes[obstacleCount];
-      const roll = Math.random();
-      if (roll < 0.14 && rider.nitroTimer <= 0) {
-        // Hot Chai / Nitro Boost
-        entities.push({ kind: 'pickup', type: 'nitro', lane: safeLane, z: 0.02, collected: false });
-      } else if (roll < 0.34) {
-        // Golden VIP Briefcase (+₹200)
-        entities.push({ kind: 'pickup', type: 'vip', lane: safeLane, z: 0.02, collected: false });
-      } else {
-        // Row of 2-3 Rupee Cash Bundles (+₹50 each)
-        const count = 2 + Math.floor(Math.random() * 2);
-        for (let c = 0; c < count; c++) {
-          entities.push({
-            kind: 'pickup',
-            type: 'cash',
-            lane: safeLane,
-            z: 0.02 - c * 0.065,
-            collected: false
-          });
-        }
-      }
-    }
-
-    function addFloatingPopup(x, y, text, color) {
-      popups.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
-    }
-
-    async function handleGameOver() {
-      state = 'GAMEOVER';
-      SFX.crash();
-      document.getElementById('thumbControls').classList.add('hidden');
-      document.getElementById('firstRunOverlay').classList.add('hidden');
-
-      const isNewBest = await recordRunResult(runScore, runCash);
-
-      document.getElementById('goRunScore').textContent = runScore.toLocaleString();
-      document.getElementById('goCashEarned').textContent = `+₹${runCash.toLocaleString()}`;
-      document.getElementById('goBestScore').textContent = profile.bestScore.toLocaleString();
-      document.getElementById('goWalletTotal').textContent = `₹${profile.wallet.toLocaleString()}`;
-      document.getElementById('goBikeSpec').textContent = `Lv ${profile.bikeLevel} • ${profile.multLevel}x`;
-      document.getElementById('goNewBestPill').classList.toggle('hidden', !isNewBest);
-
-      renderGarageCards(document.getElementById('goGarageGrid'));
-      renderGameOverBoard();
-      document.getElementById('gameOverModal').classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // 8. UPDATE LOOP (60FPS)
-    // =========================================================================
-    function getZoneInfo(score) {
-      if (score < 1200) return { id: 0, label: 'CITY ROAD' };
-      if (score < 3500) return { id: 1, label: 'EXPRESSWAY' };
-      if (score < 7500) return { id: 2, label: 'SUNSET FLYOVER' };
-      return { id: 3, label: 'NEON VIP NIGHT' };
-    }
-
-    function update(dt) {
-      // Particles & Popups
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 48 * dt;
-        popups[i].life -= dt;
-        if (popups[i].life <= 0) popups.splice(i, 1);
-      }
-
-      if (state !== 'PLAYING') {
-        roadScroll = (roadScroll + 0.35 * dt) % 1;
-        return;
-      }
-
-      runTime += dt;
-      const bikeSpec = BIKE_TIERS[profile.bikeLevel - 1];
-      const baseRamp = Math.min(1.38, (0.56 + runScore * 0.000042) * bikeSpec.speedMult);
-      const effectiveSpeed = rider.nitroTimer > 0 ? baseRamp * 1.48 : baseRamp;
-
-      roadScroll = (roadScroll + effectiveSpeed * 2.4 * dt) % 1;
-
-      // Nitro timer
-      if (rider.nitroTimer > 0) {
-        rider.nitroTimer -= dt;
-        if (rider.nitroTimer <= 0) {
-          rider.nitroTimer = 0;
-          document.getElementById('hudNitroBadge').classList.add('hidden');
-        }
-      }
-
-      if (rider.invulnFlash > 0) rider.invulnFlash -= dt;
-
-      // Score progression
-      const mult = profile.multLevel * (rider.nitroTimer > 0 ? 2 : 1);
-      rawDistance += effectiveSpeed * 115 * dt;
-      runScore = Math.floor(rawDistance * mult) + bonusPoints;
-
-      document.getElementById('hudScore').textContent = runScore.toLocaleString();
-      document.getElementById('hudRunCash').textContent = `₹${runCash.toLocaleString()}`;
-      document.getElementById('hudMultBadge').textContent = `${mult}x`;
-      document.getElementById('hudZonePill').textContent = getZoneInfo(runScore).label;
-
-      // Smooth horizontal lane interpolation
-      rider.visualLane += (rider.lane - rider.visualLane) * Math.min(1, dt * 16);
-      rider.tilt *= Math.pow(0.05, dt);
-
-      // Jump arc physics
-      if (!rider.onGround) {
-        rider.jumpZ += rider.jumpVel * dt;
-        rider.jumpVel -= 7.8 * dt;
-        if (rider.jumpZ <= 0) {
-          rider.jumpZ = 0;
-          rider.jumpVel = 0;
-          rider.onGround = true;
-        }
-      }
-
-      // Spawn waves
-      spawnCooldown -= effectiveSpeed * dt;
-      if (spawnCooldown <= 0) {
-        spawnWave();
-        spawnCooldown = Math.max(0.46, 0.78 - runScore * 0.000018);
-      }
-
-      const riderZ = 0.86;
-      const riderPos = projectRoad(rider.visualLane, riderZ);
-      const magnetRange = rider.nitroTimer > 0 ? 2.2 : 0.4 + (profile.magnetLevel - 1) * 0.45;
-
-      // Update entities & check collisions
-      for (let i = entities.length - 1; i >= 0; i--) {
-        const ent = entities[i];
-        ent.z += effectiveSpeed * dt;
-
-        // Cash Magnet pull effect
-        if (ent.kind === 'pickup' && !ent.collected && magnetRange > 0 && ent.z > 0.35 && ent.z < 0.92) {
-          const laneDiff = Math.abs(ent.lane - rider.visualLane);
-          if (laneDiff <= magnetRange) {
-            ent.lane += (rider.visualLane - ent.lane) * Math.min(1, dt * 10);
-          }
-        }
-
-        if (ent.z > 1.15) {
+        if (shields > 0) {
+          shields--;
+          beep(220, "sawtooth", 0.18, 0.1);
           entities.splice(i, 1);
           continue;
-        }
-
-        // Collision window around riderZ (0.81 to 0.90)
-        if (ent.z >= 0.81 && ent.z <= 0.90) {
-          const laneDist = Math.abs(ent.lane - rider.visualLane);
-
-          if (ent.kind === 'pickup' && !ent.collected && laneDist < 0.45) {
-            ent.collected = true;
-            const cashMult = rider.nitroTimer > 0 ? 2 : 1;
-
-            if (ent.type === 'cash') {
-              const gain = 50 * cashMult;
-              runCash += gain;
-              bonusPoints += 35 * profile.multLevel;
-              SFX.cash();
-              addFloatingPopup(riderPos.x, riderPos.y - 52, `+₹${gain}`, '#34D399');
-            } else if (ent.type === 'vip') {
-              const gain = 200 * cashMult;
-              runCash += gain;
-              bonusPoints += 250 * profile.multLevel;
-              SFX.vip();
-              addFloatingPopup(riderPos.x, riderPos.y - 58, `VIP +₹${gain}!`, '#FBBF24');
-            } else if (ent.type === 'nitro') {
-              rider.nitroTimer = 4.0;
-              bonusPoints += 150 * profile.multLevel;
-              document.getElementById('hudNitroBadge').classList.remove('hidden');
-              SFX.nitro();
-              addFloatingPopup(riderPos.x, riderPos.y - 62, '🔥 NITRO 2X!', '#FB923C');
-            }
-
-            // Gold/Green sparkle burst
-            for (let s = 0; s < 8; s++) {
-              particles.push({
-                x: riderPos.x,
-                y: riderPos.y - 24,
-                vx: (Math.random() - 0.5) * 160,
-                vy: -40 - Math.random() * 110,
-                life: 0.35,
-                maxLife: 0.35,
-                size: 3.5,
-                color: ent.type === 'cash' ? '#10B981' : '#F59E0B'
-              });
-            }
-
-            entities.splice(i, 1);
-            continue;
-          }
-
-          if (ent.kind === 'obstacle' && !ent.hit && laneDist < 0.38) {
-            // Low obstacles (pothole & barricade) can be jumped over!
-            const isLow = ent.type === 'pothole' || ent.type === 'barricade';
-            if (isLow && rider.jumpZ > 0.34) {
-              ent.hit = true; // Cleanly cleared!
-              bonusPoints += 40 * profile.multLevel;
-              addFloatingPopup(riderPos.x, riderPos.y - 55, 'JUMP +40!', '#38BDF8');
-              continue;
-            }
-
-            // Nitro invincibility smashes straight through obstacles!
-            if (rider.nitroTimer > 0) {
-              ent.hit = true;
-              bonusPoints += 75 * profile.multLevel;
-              SFX.shieldBlock();
-              addFloatingPopup(riderPos.x, riderPos.y - 55, 'SMASH +75!', '#FB923C');
-              entities.splice(i, 1);
-              continue;
-            }
-            // Helmet Shield absorbs 1 crash with slow-mo shatter effect!
-            if (rider.hasShield && rider.shieldHitsLeft > 0) {
-              ent.hit = true;
-              rider.shieldHitsLeft = 0;
-              rider.hasShield = false;
-              rider.invulnFlash = 1.1;
-              slowMoTimer = 0.45;
-              bonusPoints += 100 * profile.shieldLevel;
-              document.getElementById('hudShieldBadge').classList.add('hidden');
-              SFX.shieldBlock();
-              addFloatingPopup(riderPos.x, riderPos.y - 60, '🛡️ SHIELD SAVED!', '#22D3EE');
-              entities.splice(i, 1);
-              continue;
-            }
-
-            if (rider.invulnFlash > 0) continue;
-
-            // Crash -> Game Over
-            ent.hit = true;
-            for (let c = 0; c < 18; c++) {
-              particles.push({
-                x: riderPos.x,
-                y: riderPos.y - 20,
-                vx: (Math.random() - 0.5) * 240,
-                vy: -60 - Math.random() * 160,
-                life: 0.5,
-                maxLife: 0.5,
-                size: 4,
-                color: c % 2 === 0 ? '#F59E0B' : '#EF4444'
-              });
-            }
-            handleGameOver();
-            return;
-          }
+        } else {
+          endGame();
+          return;
         }
       }
     }
+    if (ent.z > 1.15) entities.splice(i, 1);
+  }
 
-    // =========================================================================
-    // 9. 3D PERSPECTIVE CANVAS RENDERER
-    // =========================================================================
-    function drawEnvironment(zoneId) {
-      // Sky Gradient per Dynamic Zone
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-      if (zoneId === 0) {
-        // Morning City Road
-        skyGrad.addColorStop(0, '#0C4A6E');
-        skyGrad.addColorStop(1, '#38BDF8');
-      } else if (zoneId === 1) {
-        // Express Highway
-        skyGrad.addColorStop(0, '#1E3A8A');
-        skyGrad.addColorStop(1, '#60A5FA');
-      } else if (zoneId === 2) {
-        // Sunset Flyover
-        skyGrad.addColorStop(0, '#311042');
-        skyGrad.addColorStop(0.55, '#C2410C');
-        skyGrad.addColorStop(1, '#FBBF24');
-      } else {
-        // Night Neon VIP Zone
-        skyGrad.addColorStop(0, '#020617');
-        skyGrad.addColorStop(1, '#0F172A');
-      }
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, horizonY);
+  // Update HUD
+  const dispScore = Math.floor(score);
+  document.getElementById("hudScore").textContent = dispScore.toLocaleString();
+  document.getElementById("hudMult").textContent = mult + "x";
+  document.getElementById("hudCash").textContent = "₹" + runCash;
+  document.getElementById("hudShield").textContent = shields > 0 ? "⛑️".repeat(shields) : "";
 
-      // Sun / Moon on Horizon
-      ctx.fillStyle = zoneId === 3 ? '#E2E8F0' : zoneId === 2 ? '#FEF08A' : '#FDE047';
-      ctx.beginPath();
-      ctx.arc(W * 0.78, horizonY * 0.48, 22, 0, Math.PI * 2);
-      ctx.fill();
+  const zoneEl = document.getElementById("hudZone");
+  let skyTop = "#0c4a6e", skyBot = "#0284c7";
+  if (dispScore >= 7500) { zoneEl.textContent = "NIGHT VIP ZONE"; skyTop = "#090d16"; skyBot = "#1e1b4b"; }
+  else if (dispScore >= 3500) { zoneEl.textContent = "SUNSET FLYOVER"; skyTop = "#4c1d95"; skyBot = "#ea580c"; }
+  else if (dispScore >= 1200) { zoneEl.textContent = "EXPRESSWAY"; skyTop = "#1e3a8a"; skyBot = "#2563eb"; }
+  else { zoneEl.textContent = "MORNING CITY"; }
 
-      // City Skyline Silhouette along Horizon
-      ctx.fillStyle = zoneId === 3 ? '#090D16' : 'rgba(15, 23, 42, 0.55)';
-      const bWidths = [34, 48, 28, 52, 38, 44, 30, 50, 36, 46];
-      const bHeights = [36, 54, 28, 62, 42, 48, 32, 58, 40, 46];
-      let bx = 0;
-      let idx = 0;
-      while (bx < W + 40) {
-        const bw = bWidths[idx % bWidths.length];
-        const bh = bHeights[idx % bHeights.length];
-        ctx.fillRect(bx, horizonY - bh, bw - 3, bh);
-        if (zoneId === 3) {
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
-          ctx.fillRect(bx + 6, horizonY - bh + 8, 5, 5);
-          ctx.fillRect(bx + 16, horizonY - bh + 18, 5, 5);
-          ctx.fillStyle = '#090D16';
-        }
-        bx += bw;
-        idx++;
-      }
+  drawScene(skyTop, skyBot, dispScore >= 7500);
+  animId = requestAnimationFrame(loop);
+}
 
-      // Ground Shoulder (Grass / Concrete Sidewalk)
-      ctx.fillStyle = zoneId === 3 ? '#070B14' : zoneId === 2 ? '#1E1B18' : '#14532D';
-      ctx.fillRect(0, horizonY, W, bottomY - horizonY);
+function drawScene(skyTop, skyBot, isNight) {
+  const w = canvas.width, h = canvas.height;
+  const horizonY = h * 0.26;
 
-      // 3-Lane Trapezoid Asphalt Road
-      ctx.fillStyle = zoneId === 3 ? '#0F172A' : '#1E293B';
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - roadTopHalfW, horizonY);
-      ctx.lineTo(W / 2 + roadTopHalfW, horizonY);
-      ctx.lineTo(W / 2 + roadBotHalfW, bottomY);
-      ctx.lineTo(W / 2 - roadBotHalfW, bottomY);
-      ctx.closePath();
-      ctx.fill();
+  // Sky
+  const g = ctx.createLinearGradient(0, 0, 0, horizonY);
+  g.addColorStop(0, skyTop); g.addColorStop(1, skyBot);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, horizonY);
 
-      // Glowing Road Edge Curbs
-      ctx.strokeStyle = zoneId === 3 ? '#38BDF8' : '#F59E0B';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - roadTopHalfW, horizonY);
-      ctx.lineTo(W / 2 - roadBotHalfW, bottomY);
-      ctx.moveTo(W / 2 + roadTopHalfW, horizonY);
-      ctx.lineTo(W / 2 + roadBotHalfW, bottomY);
-      ctx.stroke();
+  // City Skyline Silhouette
+  ctx.fillStyle = isNight ? "#0f172a" : "rgba(15,23,42,0.45)";
+  for (let bx = 0; bx < w; bx += w * 0.09) {
+    const bh = ((bx * 37) % (h * 0.11)) + h * 0.04;
+    ctx.fillRect(bx, horizonY - bh, w * 0.075, bh);
+  }
 
-      // Animated Perspective Lane Dividers (2 dividers separating 3 lanes)
-      const dashCount = 12;
-      for (let d = 0; d < dashCount; d++) {
-        const z1 = ((d + roadScroll) / dashCount);
-        const z2 = Math.min(1, z1 + 0.042);
-        if (z1 >= 1) continue;
+  // Ground
+  ctx.fillStyle = isNight ? "#064e3b" : "#15803d";
+  ctx.fillRect(0, horizonY, w, h - horizonY);
 
-        const p1 = projectRoad(0, z1);
-        const p2 = projectRoad(0, z2);
+  // Road Trapezoid
+  const topLeft = w * 0.43, topRight = w * 0.57;
+  const botLeft = w * 0.04, botRight = w * 0.96;
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(topLeft, horizonY); ctx.lineTo(topRight, horizonY);
+  ctx.lineTo(botRight, h); ctx.lineTo(botLeft, h);
+  ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = zoneId === 3 ? 'rgba(56, 189, 248, 0.65)' : 'rgba(248, 250, 252, 0.55)';
-        ctx.lineWidth = Math.max(1.5, p1.scale * 3.5);
+  // Road Edges
+  ctx.strokeStyle = isNight ? "#06b6d4" : "#f59e0b";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(topLeft, horizonY); ctx.lineTo(botLeft, h);
+  ctx.moveTo(topRight, horizonY); ctx.lineTo(botRight, h);
+  ctx.stroke();
 
-        [-0.31, 0.31].forEach((divFrac) => {
-          ctx.beginPath();
-          ctx.moveTo(W / 2 + divFrac * p1.halfW, p1.y);
-          ctx.lineTo(W / 2 + divFrac * p2.halfW, p2.y);
-          ctx.stroke();
-        });
-      }
+  // Lane Dividers
+  ctx.strokeStyle = "rgba(255,255,255,0.45)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([24, 24]);
+  ctx.lineDashOffset = -roadOffset * 96;
+  [-0.5, 0.5].forEach(offset => {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.5 + (topRight - topLeft) * (offset / 3), horizonY);
+    ctx.lineTo(w * 0.5 + (botRight - botLeft) * (offset / 3), h);
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
 
-      // Roadside Speed Posts / Trees rushing past for strong 3D speed sensation
-      const postCount = 6;
-      for (let i = 0; i < postCount; i++) {
-        const z = ((i + roadScroll) / postCount);
-        if (z >= 1) continue;
-        const p = projectRoad(0, z);
-        const sc = p.scale;
-
-        [-1, 1].forEach((side) => {
-          const sx = W / 2 + side * (p.halfW + 18 * sc);
-          const sy = p.y;
-          if (zoneId === 1 || zoneId === 3) {
-            // Highway Streetlight Pole
-            ctx.fillStyle = '#64748B';
-            ctx.fillRect(sx - 2 * sc, sy - 42 * sc, 4 * sc, 42 * sc);
-            ctx.fillStyle = zoneId === 3 ? '#38BDF8' : '#FEF08A';
-            ctx.beginPath();
-            ctx.arc(sx, sy - 42 * sc, 4 * sc, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            // Roadside Tree
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(sx - 2.5 * sc, sy - 18 * sc, 5 * sc, 18 * sc);
-            ctx.fillStyle = zoneId === 2 ? '#B45309' : '#16A34A';
-            ctx.beginPath();
-            ctx.arc(sx, sy - 24 * sc, 13 * sc, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        });
-      }
+  // Sort entities back-to-front
+  entities.sort((a, b) => a.z - b.z);
+  entities.forEach(ent => {
+    const p = project(ent.z, ent.lane, w, h);
+    const sz = p.laneW * 0.65;
+    if (ent.type === "auto") {
+      // Auto-Rickshaw / Tempo
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(p.x - sz * 0.48, p.y - sz * 0.95, sz * 0.96, sz * 0.95);
+      ctx.fillStyle = "#166534";
+      ctx.fillRect(p.x - sz * 0.48, p.y - sz * 0.45, sz * 0.96, sz * 0.45);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(p.x - sz * 0.36, p.y - sz * 0.85, sz * 0.72, sz * 0.32);
+    } else if (ent.type === "barrier") {
+      // Road Barricade (Jumpable)
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(p.x - sz * 0.52, p.y - sz * 0.34, sz * 1.04, sz * 0.34);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(p.x - sz * 0.35, p.y - sz * 0.26, sz * 0.7, sz * 0.14);
+    } else if (ent.type === "cash") {
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(p.x, p.y - sz * 0.35, sz * 0.32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(12, sz * 0.35)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.fillText("₹", p.x, p.y - sz * 0.23);
+    } else if (ent.type === "vip") {
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(p.x - sz * 0.34, p.y - sz * 0.62, sz * 0.68, sz * 0.5);
+      ctx.fillStyle = "#0f172a"; ctx.font = `bold ${Math.max(11, sz * 0.24)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.fillText("VIP", p.x, p.y - sz * 0.3);
     }
+  });
 
-    function drawEntity(ent) {
-      const pos = projectRoad(ent.lane, ent.z);
-      const sc = pos.scale;
-      const x = pos.x;
-      const y = pos.y;
+  // Player Scooter/Bike
+  const pl = project(0.98, lane, w, h);
+  const py = pl.y - jumpY * (h / 650);
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.beginPath(); ctx.ellipse(pl.x, pl.y + 4, 24, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // Headlight glow at night
+  if (isNight) {
+    ctx.fillStyle = "rgba(254,240,138,0.18)";
+    ctx.beginPath(); ctx.moveTo(pl.x - 10, py - 24); ctx.lineTo(pl.x - 65, py - 190);
+    ctx.lineTo(pl.x + 65, py - 190); ctx.lineTo(pl.x + 10, py - 24); ctx.fill();
+  }
+  // Bike & Rider
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(pl.x - 11, py - 42, 22, 42);
+  ctx.fillStyle = "#38bdf8"; // Jacket
+  ctx.beginPath(); ctx.arc(pl.x, py - 48, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f8fafc"; // Helmet
+  ctx.beginPath(); ctx.arc(pl.x, py - 66, 11, 0, Math.PI * 2); ctx.fill();
+  if (shields > 0) {
+    ctx.strokeStyle = "#06b6d4"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(pl.x, py - 42, 40, 0, Math.PI * 2); ctx.stroke();
+  }
+}
 
-      ctx.save();
+async function endGame() {
+  running = false;
+  cancelAnimationFrame(animId);
+  beep(150, "sawtooth", 0.3, 0.12);
 
-      if (ent.kind === 'pickup') {
-        const bob = Math.sin(runTime * 7 + ent.z * 10) * 5 * sc;
-        // Ground shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        ctx.beginPath();
-        ctx.ellipse(x, y, 16 * sc, 5 * sc, 0, 0, Math.PI * 2);
-        ctx.fill();
+  const finalScore = Math.floor(score);
+  const isNewBest = finalScore > state.best;
+  if (isNewBest) {
+    state.best = finalScore;
+    localStorage.setItem("hh_best", state.best);
+  }
+  state.cash += runCash;
+  localStorage.setItem("hh_cash", state.cash);
 
-        const py = y - 22 * sc + bob;
-        if (ent.type === 'cash') {
-          // Green Rupee Cash Bundle
-          ctx.fillStyle = '#10B981';
-          ctx.beginPath();
-          ctx.roundRect(x - 16 * sc, py - 11 * sc, 32 * sc, 22 * sc, 5 * sc);
-          ctx.fill();
-          ctx.strokeStyle = '#A7F3D0';
-          ctx.lineWidth = Math.max(1.5, 2 * sc);
-          ctx.stroke();
+  document.getElementById("overScore").textContent = finalScore.toLocaleString();
+  document.getElementById("overSub").textContent = `+₹${runCash} Wallet Cash ${isNewBest ? "• 🎉 NEW PERSONAL BEST!" : ""}`;
+  showScreen("screen-over");
 
-          ctx.fillStyle = '#022C22';
-          ctx.font = `900 ${Math.max(9, Math.round(13 * sc))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('₹', x, py + 1);
-        } else if (ent.type === 'vip') {
-          // Golden VIP Briefcase
-          ctx.fillStyle = '#F59E0B';
-          ctx.beginPath();
-          ctx.roundRect(x - 19 * sc, py - 13 * sc, 38 * sc, 26 * sc, 6 * sc);
-          ctx.fill();
-          ctx.strokeStyle = '#FEF08A';
-          ctx.lineWidth = Math.max(1.5, 2.5 * sc);
-          ctx.stroke();
+  await cloudCall({
+    action: "submit",
+    name: state.name,
+    city: state.city,
+    score: state.best,
+    bike: BIKES[state.bikeLv].name
+  });
+}
 
-          ctx.fillStyle = '#0F172A';
-          ctx.font = `900 ${Math.max(8, Math.round(10 * sc))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('VIP', x, py + 1);
-        } else if (ent.type === 'nitro') {
-          // Hot Chai / Nitro Flame Orb
-          ctx.fillStyle = '#F97316';
-          ctx.beginPath();
-          ctx.arc(x, py, 16 * sc, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#FEF08A';
-          ctx.lineWidth = Math.max(1.5, 2.5 * sc);
-          ctx.stroke();
+// Button Bindings
+document.getElementById("btnStart").onclick = startGame;
+document.getElementById("btnPlayAgain").onclick = startGame;
+document.getElementById("btnToGarage").onclick = () => { renderHome(); showScreen("screen-home"); };
+document.getElementById("btnRefreshHome").onclick = () => cloudCall({ action: "list" });
+document.getElementById("btnRefreshOver").onclick = () => cloudCall({ action: "list" });
+document.getElementById("btnMute").onclick = () => {
+  state.muted = !state.muted;
+  document.getElementById("btnMute").textContent = state.muted ? "🔇" : "🔊";
+};
 
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `900 ${Math.max(9, Math.round(13 * sc))}px Inter, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('2X', x, py + 1);
-        }
-      } else if (ent.kind === 'obstacle') {
-        if (ent.type === 'pothole') {
-          // Dark Asphalt Pothole (Jumpable)
-          ctx.fillStyle = '#090D16';
-          ctx.beginPath();
-          ctx.ellipse(x, y - 2 * sc, 26 * sc, 9 * sc, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = Math.max(1.5, 2 * sc);
-          ctx.stroke();
-        } else if (ent.type === 'barricade') {
-          // Orange Striped Road Barricade (Jumpable)
-          const bw = 48 * sc;
-          const bh = 26 * sc;
-          ctx.fillStyle = '#EA580C';
-          ctx.beginPath();
-          ctx.roundRect(x - bw / 2, y - bh, bw, bh * 0.72, 4 * sc);
-          ctx.fill();
-          // White reflective stripes
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(x - bw * 0.34, y - bh + 3 * sc, bw * 0.18, bh * 0.55);
-          ctx.fillRect(x + bw * 0.16, y - bh + 3 * sc, bw * 0.18, bh * 0.55);
-          // Legs
-          ctx.fillStyle = '#0F172A';
-          ctx.fillRect(x - bw * 0.4, y - bh * 0.28, 4 * sc, bh * 0.28);
-          ctx.fillRect(x + bw * 0.4 - 4 * sc, y - bh * 0.28, 4 * sc, bh * 0.28);
-        } else if (ent.type === 'auto') {
-          // Tall Yellow-Green Indian Auto-Rickshaw (Must Dodge)
-          const aw = 52 * sc;
-          const ah = 54 * sc;
-          // Shadow
-          ctx.fillStyle = 'rgba(0,0,0,0.35)';
-          ctx.beginPath();
-          ctx.ellipse(x, y, aw * 0.52, 7 * sc, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // Lower green body
-          ctx.fillStyle = '#16A34A';
-          ctx.beginPath();
-          ctx.roundRect(x - aw / 2, y - ah * 0.52, aw, ah * 0.44, 6 * sc);
-          ctx.fill();
-          // Upper yellow canopy
-          ctx.fillStyle = '#FACC15';
-          ctx.beginPath();
-          ctx.roundRect(x - aw * 0.44, y - ah, aw * 0.88, ah * 0.52, 8 * sc);
-          ctx.fill();
-          // Rear window
-          ctx.fillStyle = '#0F172A';
-          ctx.fillRect(x - aw * 0.28, y - ah * 0.86, aw * 0.56, ah * 0.24);
-          // Taillights
-          ctx.fillStyle = '#EF4444';
-          ctx.fillRect(x - aw * 0.42, y - ah * 0.42, 7 * sc, 5 * sc);
-          ctx.fillRect(x + aw * 0.42 - 7 * sc, y - ah * 0.42, 7 * sc, 5 * sc);
-        } else if (ent.type === 'tempo') {
-          // Tall Delivery Tempo / Mini-Truck (Must Dodge)
-          const tw = 58 * sc;
-          const th = 66 * sc;
-          ctx.fillStyle = 'rgba(0,0,0,0.38)';
-          ctx.beginPath();
-          ctx.ellipse(x, y, tw * 0.54, 8 * sc, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // Cargo Container
-          ctx.fillStyle = '#E2E8F0';
-          ctx.beginPath();
-          ctx.roundRect(x - tw / 2, y - th, tw, th * 0.82, 5 * sc);
-          ctx.fill();
-          ctx.strokeStyle = '#475569';
-          ctx.lineWidth = Math.max(1.5, 2 * sc);
-          ctx.stroke();
-          // Hazard stripe
-          ctx.fillStyle = '#EF4444';
-          ctx.fillRect(x - tw * 0.46, y - th * 0.3, tw * 0.92, 6 * sc);
-        }
-      }
+// Admin Modal Controls
+const adminModal = document.getElementById("adminModal");
+function openAdmin() { adminModal.classList.add("active"); }
+document.getElementById("btnAdminOpen").onclick = openAdmin;
+document.getElementById("btnAdminClose").onclick = () => adminModal.classList.remove("active");
 
-      ctx.restore();
-    }
+document.getElementById("btnPinUnlock").onclick = () => {
+  if (document.getElementById("inpPin").value === "1234") {
+    document.getElementById("adminAuthBox").style.display = "none";
+    document.getElementById("adminPanelBox").style.display = "flex";
+    updateAdminStatus();
+  } else {
+    alert("Incorrect PIN");
+  }
+};
 
-    function drawRiderMotorcycle(zoneId) {
-      const riderZ = 0.86;
-      const pos = projectRoad(rider.visualLane, riderZ);
-      const sc = pos.scale * 1.06;
-      const groundX = pos.x;
-      const groundY = pos.y;
-      const jumpOffset = rider.jumpZ * 105 * sc;
-      const y = groundY - jumpOffset;
+function updateAdminStatus() {
+  const el = document.getElementById("adminStatusText");
+  if (!LIVE_API_URL) {
+    el.textContent = "⚠️ LIVE_API_URL is empty in index.html";
+  } else {
+    el.textContent = `Date: ${state.serverDate || "Today"} | Batch #${state.serverEpoch} | Riders: ${state.leaderboard.length} | Status: ${state.sessionStatus}`;
+  }
+}
 
-      ctx.save();
+document.getElementById("btnAdminTest").onclick = async () => {
+  await cloudCall({ action: "list" });
+  updateAdminStatus();
+};
 
-      // Ground Shadow (shrinks slightly when jumping)
-      const shadowScale = Math.max(0.55, 1 - rider.jumpZ * 0.4);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx.beginPath();
-      ctx.ellipse(groundX, groundY + 4, 24 * sc * shadowScale, 7 * sc * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Night Mode Headlight Beam Cone
-      if (zoneId === 3 || rider.nitroTimer > 0) {
-        const beamGrad = ctx.createLinearGradient(groundX, y - 20 * sc, groundX, horizonY + 30);
-        beamGrad.addColorStop(0, rider.nitroTimer > 0 ? 'rgba(251, 146, 60, 0.45)' : 'rgba(254, 240, 138, 0.35)');
-        beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
-        ctx.fillStyle = beamGrad;
-        ctx.beginPath();
-        ctx.moveTo(groundX - 8 * sc, y - 20 * sc);
-        ctx.lineTo(groundX + 8 * sc, y - 20 * sc);
-        ctx.lineTo(groundX + 58 * sc, horizonY + 35);
-        ctx.lineTo(groundX - 58 * sc, horizonY + 35);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // Lean / Bank angle when switching lanes
-      ctx.translate(groundX, y);
-      ctx.rotate(rider.tilt);
-
-      const bikeSpec = BIKE_TIERS[profile.bikeLevel - 1];
-
-      // Rear Tire
-      ctx.fillStyle = '#090D16';
-      ctx.beginPath();
-      ctx.roundRect(-9 * sc, -24 * sc, 18 * sc, 26 * sc, 6 * sc);
-      ctx.fill();
-      ctx.strokeStyle = '#64748B';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Exhaust Pipe(s)
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillRect(-15 * sc, -18 * sc, 5 * sc, 14 * sc);
-      if (bikeSpec.exhausts === 2) {
-        ctx.fillRect(10 * sc, -18 * sc, 5 * sc, 14 * sc);
-      }
-
-      // Nitro Flame Jet
-      if (rider.nitroTimer > 0) {
-        ctx.fillStyle = '#F97316';
-        ctx.beginPath();
-        ctx.arc(-12.5 * sc, -3 * sc, 5 * sc, 0, Math.PI * 2);
-        if (bikeSpec.exhausts === 2) ctx.arc(12.5 * sc, -3 * sc, 5 * sc, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Motorcycle Rear Fender & Tail (Upgraded Bike Tier Color)
-      ctx.fillStyle = bikeSpec.bodyColor;
-      ctx.beginPath();
-      ctx.moveTo(-14 * sc, -34 * sc);
-      ctx.lineTo(14 * sc, -34 * sc);
-      ctx.lineTo(10 * sc, -16 * sc);
-      ctx.lineTo(-10 * sc, -16 * sc);
-      ctx.closePath();
-      ctx.fill();
-
-      // Glowing Taillight Strip
-      ctx.fillStyle = '#EF4444';
-      ctx.fillRect(-8 * sc, -26 * sc, 16 * sc, 4 * sc);
-
-      // Rider Torso (Executive Blazer / Jacket)
-      ctx.fillStyle = '#0F172A';
-      ctx.beginPath();
-      ctx.roundRect(-16 * sc, -58 * sc, 32 * sc, 28 * sc, 8 * sc);
-      ctx.fill();
-      ctx.strokeStyle = bikeSpec.accentColor;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Executive Laptop Backpack
-      ctx.fillStyle = '#1E293B';
-      ctx.beginPath();
-      ctx.roundRect(-11 * sc, -54 * sc, 22 * sc, 20 * sc, 5 * sc);
-      ctx.fill();
-
-      // Rider Helmet
-      ctx.fillStyle = bikeSpec.accentColor;
-      ctx.beginPath();
-      ctx.arc(0, -68 * sc, 12 * sc, 0, Math.PI * 2);
-      ctx.fill();
-      // Helmet Rear Vent
-      ctx.fillStyle = '#0F172A';
-      ctx.fillRect(-6 * sc, -70 * sc, 12 * sc, 4 * sc);
-
-      // Active Helmet Shield Bubble
-      if (rider.hasShield) {
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
-        ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, -40 * sc, 46 * sc, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    }
-
-    function drawParticlesAndPopups() {
-      for (const p of particles) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      for (const pop of popups) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
-        ctx.font = '900 16px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#090D16';
-        ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
-        ctx.fillStyle = pop.color;
-        ctx.fillText(pop.text, pop.x, pop.y);
-        ctx.restore();
-      }
-    }
-
-    function render() {
-      ctx.clearRect(0, 0, W, H);
-      const zone = getZoneInfo(runScore);
-      drawEnvironment(zone.id);
-
-      // Sort entities by z (far to near) for true 3D painter's order
-      const sorted = [...entities].sort((a, b) => a.z - b.z);
-      for (const ent of sorted) {
-        if (ent.z > 0.01) drawEntity(ent);
-      }
-
-      drawRiderMotorcycle(zone.id);
-      drawParticlesAndPopups();
-    }
-
-    function gameLoop(ts) {
-      if (!lastTime) lastTime = ts;
-      let dt = Math.min(0.05, (ts - lastTime) / 1000);
-      lastTime = ts;
-
-      if (slowMoTimer > 0) {
-        slowMoTimer -= dt;
-        dt *= 0.38;
-      }
-
-      update(dt);
-      render();
-      requestAnimationFrame(gameLoop);
-    }
-
-    // =========================================================================
-    // 10. UI EVENT LISTENERS & TRAINER ADMIN PANEL (PIN: 1234 OR ?admin=1)
-    // =========================================================================
-    function toggleMute() {
-      isMuted = !isMuted;
-      document.querySelectorAll('.sound-on').forEach((el) => el.classList.toggle('hidden', isMuted));
-      document.querySelectorAll('.sound-off').forEach((el) => el.classList.toggle('hidden', !isMuted));
-    }
-
-    document.getElementById('lobbyMuteBtn').addEventListener('click', toggleMute);
-    document.getElementById('hudMuteBtn').addEventListener('click', toggleMute);
-
-    document.getElementById('startRideForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (sessionStatus === 'LOCKED') {
-        applySessionLock();
-        return;
-      }
-
-      const name = document.getElementById('riderNameInput').value.trim();
-      const city = document.getElementById('riderCityInput').value.trim();
-      const errEl = document.getElementById('lobbyError');
-
-      if (!name || !city) {
-        errEl.textContent = 'Enter Name & City';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
-      profile.name = name;
-      profile.city = city;
-      profile.id = `${sanitizeId(name)}__${sanitizeId(city)}`;
-      saveProfile();
-
-      ensureAudio();
-      document.getElementById('lobbyScreen').classList.add('hidden');
-      resizeCanvas();
-      startNewRide();
-    });
-
-    document.getElementById('rideAgainBtn').addEventListener('click', () => {
-      if (sessionStatus === 'LOCKED') {
-        applySessionLock();
-        return;
-      }
-      ensureAudio();
-      document.getElementById('gameOverModal').classList.add('hidden');
-      startNewRide();
-    });
-
-    // Admin Modal Controls
-    const ADMIN_PIN = '1234';
-    const adminModal = document.getElementById('adminModal');
-    const adminPinView = document.getElementById('adminPinView');
-    const adminControlsView = document.getElementById('adminControlsView');
-    const adminPinInput = document.getElementById('adminPinInput');
-    const adminPinError = document.getElementById('adminPinError');
-    const adminMsg = document.getElementById('adminMsg');
-
-    function openAdminModal() {
-      adminPinInput.value = '';
-      adminPinError.classList.add('hidden');
-      adminMsg.classList.add('hidden');
-      document.getElementById('resetConfirmArea').classList.add('hidden');
-      adminPinView.classList.remove('hidden');
-      adminControlsView.classList.add('hidden');
-      const baseAttendeeUrl = `${window.location.origin}${window.location.pathname}`;
-      document.getElementById('attendeeShareUrl').value = baseAttendeeUrl;
-      adminModal.classList.remove('hidden');
-      setTimeout(() => adminPinInput.focus(), 60);
-    }
-
-    document.getElementById('openAdminBtn').addEventListener('click', openAdminModal);
-    document.getElementById('closeAdminBtn').addEventListener('click', () => adminModal.classList.add('hidden'));
-
-    document.getElementById('unlockAdminBtn').addEventListener('click', () => {
-      if (adminPinInput.value.trim() === ADMIN_PIN) {
-        adminPinView.classList.add('hidden');
-        adminControlsView.classList.remove('hidden');
-        refreshGarageAndLeaderboards();
-      } else {
-        adminPinError.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
-      const inp = document.getElementById('attendeeShareUrl');
-      inp.select();
-      document.execCommand('copy');
-      adminMsg.textContent = 'ATTENDEE LINK COPIED!';
-      adminMsg.classList.remove('hidden');
-    });
-
-    document.getElementById('toggleLockBtn').addEventListener('click', async () => {
-      const nextStatus = sessionStatus === 'LOCKED' ? 'OPEN' : 'LOCKED';
-      sessionStatus = nextStatus;
-      localStorage.setItem(LS_LOCK, nextStatus);
-      applySessionLock();
-      adminMsg.textContent = nextStatus === 'LOCKED' ? 'SESSION LOCKED!' : 'SESSION OPEN!';
-      adminMsg.classList.remove('hidden');
-
-      if (LIVE_API_URL) {
-        try {
-          await fetch(LIVE_API_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'status', status: nextStatus })
-          });
-          await fetchLiveLeaderboard();
-        } catch (_) {}
-      }
-    });
-
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const headers = ['Rank', 'Name', 'City', 'Best Score', 'Bike Tier', 'Date'];
-      const rows = leaderboard.slice(0, 50).map((r, i) => [
-        i + 1,
-        `"${String(r.name).replace(/"/g, '""')}"`,
-        `"${String(r.city).replace(/"/g, '""')}"`,
-        r.score,
-        `"${String(r.bike || '100cc')}"`,
-        currentIstDate
-      ]);
-      const csv = [headers.join(','), ...rows.map((row) => row.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Highway_Hustle_Top50_${currentIstDate}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      adminMsg.textContent = 'TOP 50 CSV DOWNLOADED!';
-      adminMsg.classList.remove('hidden');
-    });
-
-    document.getElementById('askResetBtn').addEventListener('click', () => {
-      document.getElementById('resetConfirmArea').classList.remove('hidden');
-    });
-
-    document.getElementById('cancelResetBtn').addEventListener('click', () => {
-      document.getElementById('resetConfirmArea').classList.add('hidden');
-    });
-
-    document.getElementById('confirmResetBtn').addEventListener('click', async () => {
-      document.getElementById('resetConfirmArea').classList.add('hidden');
-      profile.bestScore = 0;
-      profile.runsPlayed = 0;
-      saveProfile();
-
-      if (!LIVE_API_URL) {
-        currentEpoch += 1;
-        localStorage.setItem(LS_EPOCH, String(currentEpoch));
-        sessionStatus = 'OPEN';
-        localStorage.setItem(LS_LOCK, 'OPEN');
-        leaderboard = [];
-        saveLocalFallbackBoard();
-        refreshGarageAndLeaderboards();
-        applySessionLock();
-        adminMsg.textContent = `RESET COMPLETE (BATCH #${currentEpoch})!`;
-        adminMsg.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        adminMsg.textContent = 'RESETTING LIVE BOARD...';
-        adminMsg.classList.remove('hidden');
-        const res = await fetch(LIVE_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'reset' })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.epoch) currentEpoch = Number(data.epoch);
-        }
-        sessionStatus = 'OPEN';
-        leaderboard = [];
-        await fetchLiveLeaderboard();
-        adminMsg.textContent = `LIVE BOARD RESET (BATCH #${currentEpoch})!`;
-      } catch (_) {
-        adminMsg.textContent = 'RESET SENT — REFRESHING...';
-      }
-    });
-
-    // =========================================================================
-    // 11. BOOTSTRAP ON WINDOW LOAD
-    // =========================================================================
-    window.addEventListener('resize', resizeCanvas);
-    window.onload = function () {
-      loadState();
-      if (profile.name) document.getElementById('riderNameInput').value = profile.name;
-      if (profile.city) document.getElementById('riderCityInput').value = profile.city;
-      refreshGarageAndLeaderboards();
-      applySessionLock();
-      resizeCanvas();
-
-      // Auto-open Admin PIN prompt if URL contains ?admin=1
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === '1') {
-        openAdminModal();
-      }
-
-      if (LIVE_API_URL) {
-        fetchLiveLeaderboard();
-        pollInterval = setInterval(() => {
-          if (state !== 'PLAYING') {
-            fetchLiveLeaderboard();
-          }
-        }, 12000);
-      }
-
-      requestAnimationFrame(gameLoop);
-    };
-  </script>
-</body>
-</html>
+document.get
